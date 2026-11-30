@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 /**
  * @file VeyEmpty.vue
  * @description Veydeck 平台自研空状态组件，严格遵循 VDL 设计规范。
@@ -13,8 +15,10 @@ interface Props {
   icon?: string;
 }
 
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
+
 withDefaults(defineProps<Props>(), {
-  description: "暂无数据",
   icon: "empty",
 });
 </script>
@@ -27,7 +31,7 @@ withDefaults(defineProps<Props>(), {
       </slot>
     </div>
     <p class="vl-empty-description">
-      <slot>{{ description }}</slot>
+      <slot>{{ description ?? messages.common.empty }}</slot>
     </p>
     <div v-if="$slots.extra" class="vl-empty-extra">
       <slot name="extra"></slot>

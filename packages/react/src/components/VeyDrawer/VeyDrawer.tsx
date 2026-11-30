@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { activateModalLifecycle } from "../../internal/modal-lifecycle";
@@ -6,6 +7,7 @@ import { useGlass } from "../../internal/use-glass";
 import "./VeyDrawer.css";
 
 export interface VeyDrawerProps extends React.HTMLAttributes<HTMLDivElement> {
+  closeLabel?: string;
   /** 抽屉是否显示 */
   visible: boolean;
   /** 抽屉标题 */
@@ -25,6 +27,7 @@ export interface VeyDrawerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const VeyDrawer: React.FC<VeyDrawerProps> = ({
+  closeLabel,
   visible,
   title = "",
   width = "420px",
@@ -37,6 +40,7 @@ export const VeyDrawer: React.FC<VeyDrawerProps> = ({
   glass,
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   const titleId = useId();
@@ -85,7 +89,7 @@ export const VeyDrawer: React.FC<VeyDrawerProps> = ({
             type="button"
             className="vl-drawer-close-btn"
             onClick={onClose}
-            aria-label="Close drawer"
+            aria-label={closeLabel ?? messages.controls.closeDrawer}
           >
             &times;
           </button>

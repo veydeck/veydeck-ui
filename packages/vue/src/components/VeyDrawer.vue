@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
@@ -13,8 +14,12 @@ defineOptions({
  * @description Veydeck 平台自研侧边抽屉组件，严格遵循 VDL 设计规范。
  */
 
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
+
 const props = withDefaults(
   defineProps<{
+    closeLabel?: string;
     glass?: VeyGlassValue;
     modelValue: boolean;
     title?: string;
@@ -89,7 +94,7 @@ const vGlass = useGlass(() => props.glass, "surface");
             <button
               type="button"
               class="vl-drawer-close-btn"
-              aria-label="Close drawer"
+              :aria-label="closeLabel ?? messages.controls.closeDrawer"
               @click="closeDrawer"
             >
               ×

@@ -410,9 +410,7 @@ describe("React 公共组件行为", () => {
     );
     await userEvent.click(screen.getByText("内容"));
     expect(onClose).not.toHaveBeenCalled();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Close notification" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "关闭通知" }));
     expect(onClose).toHaveBeenCalledWith("1");
     view.rerender(<VeyLoading loading text="加载" />);
     expect(

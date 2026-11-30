@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React from "react";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
 import "./VeyEmpty.css";
@@ -16,7 +17,7 @@ export interface VeyEmptyProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const VeyEmpty: React.FC<VeyEmptyProps> = ({
-  description = "暂无数据",
+  description,
   icon = "empty",
   iconNode,
   extra,
@@ -24,12 +25,15 @@ export const VeyEmpty: React.FC<VeyEmptyProps> = ({
   children,
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   return (
     <div className={`vl-empty ${className}`.trim()} {...rest}>
       <div className="vl-empty-icon">
         {iconNode || <VeyIcon name={icon} size={48} />}
       </div>
-      <p className="vl-empty-description">{children || description}</p>
+      <p className="vl-empty-description">
+        {children ?? description ?? messages.common.empty}
+      </p>
       {extra && <div className="vl-empty-extra">{extra}</div>}
     </div>
   );

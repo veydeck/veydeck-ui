@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { ref } from "vue";
@@ -19,12 +21,16 @@ interface MenuCategory {
 }
 
 interface Props {
+  ariaLabel?: string;
   glass?: VeyGlassValue;
   /** 当前选中的菜单项 key */
   modelValue: string;
   /** 菜单项列表 (带分组) */
   items: MenuCategory[];
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), { glass: undefined });
 
@@ -64,7 +70,7 @@ const vGlass = useGlass(() => props.glass, "surface");
     ref="menuRef"
     v-glass
     class="vl-menu"
-    aria-label="Menu"
+    :aria-label="ariaLabel ?? messages.controls.menu"
     @keydown="handleKeydown"
   >
     <div v-for="category in items" :key="category.key" class="vl-menu-group">

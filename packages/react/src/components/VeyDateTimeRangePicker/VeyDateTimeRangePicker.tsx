@@ -2,9 +2,16 @@ import React, {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useCallback,
 } from "react";
+import {
+  createRangeFormatters,
+  getRangeWeekdays,
+  rangeShortcutValues,
+} from "@veydeck/locale";
+import { useVeyLocale } from "../../locale";
 import { createPortal } from "react-dom";
 import { computeFloatingPosition } from "../../internal/floating-position";
 import type { VeyGlassValue } from "../../glass";
@@ -63,7 +70,7 @@ export interface VeyDateTimeRangePickerProps extends Omit<
 
 // --- Date Utils ---
 function timestampToDate(value: number | null | undefined) {
-  return value ? new Date(value) : new Date();
+  return value == null ? new Date() : new Date(value);
 }
 
 function startOfMonth(date: Date) {
@@ -106,17 +113,6 @@ function toDateKey(date: Date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatDateTime(value: number | null) {
-  if (!value) return "--";
-  const date = new Date(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hour = String(date.getHours()).padStart(2, "0");
-  const minute = String(date.getMinutes()).padStart(2, "0");
-  return `${year}-${month}-${day} ${hour}:${minute}`;
-}
-
 function normalizeRange(value: DateTimeRangeValue): DateTimeRangeValue {
   const startAt = value.startAt ?? null;
   const endAt = value.endAt ?? null;
@@ -128,28 +124,20 @@ function normalizeRange(value: DateTimeRangeValue): DateTimeRangeValue {
   return { startAt, endAt };
 }
 
-const DEFAULT_SHORTCUTS: ShortcutOption[] = [
-  { label: "最近 15 分钟", value: "15m" },
-  { label: "最近 1 小时", value: "1h" },
-  { label: "最近 24 小时", value: "24h" },
-  { label: "最近 7 天", value: "7d" },
-  { label: "今天", value: "today" },
-];
-
 export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
   value,
-  placeholder = "请选择时间范围",
-  startLabel = "开始时间",
-  endLabel = "结束时间",
-  shortcutsLabel = "常用范围",
-  calendarLabel = "选择日期",
-  timeLabel = "选择时间",
-  clearLabel = "清空",
-  confirmLabel = "确定",
-  cancelLabel = "取消",
-  locale = "zh",
-  weekDays = ["日", "一", "二", "三", "四", "五", "六"],
-  shortcuts = DEFAULT_SHORTCUTS,
+  placeholder,
+  startLabel,
+  endLabel,
+  shortcutsLabel,
+  calendarLabel,
+  timeLabel,
+  clearLabel,
+  confirmLabel,
+  cancelLabel,
+  locale,
+  weekDays,
+  shortcuts,
   disabled = false,
   onChange,
   onApply,
@@ -185,10 +173,30 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
     [],
   );
 
-  const displayText = useMemo(() => {
-    if (!value.startAt && !value.endAt) return placeholder;
-    return `${formatDateTime(value.startAt)} - ${formatDateTime(value.endAt)}`;
-  }, [value, placeholder]);
+  const resolvedLocale = useVeyLocale(locale);
+  const { messages, weekStartsOn } = resolvedLocale;
+  const format = useMemo(
+    () => createRangeFormatters(resolvedLocale.locale),
+    [resolvedLocale.locale],
+  );
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isPlaceholder =
+    !mounted || (value.startAt === null && value.endAt === null);
+  const displayText = isPlaceholder
+    ? (placeholder ?? messages.range.placeholder)
+    : `${format.dateTime(value.startAt)} - ${format.dateTime(value.endAt)}`;
+  const weekdays = getRangeWeekdays(
+    weekDays ?? format.weekdays,
+    format.weekdays,
+    weekStartsOn,
+  );
+  const resolvedShortcuts =
+    shortcuts ??
+    rangeShortcutValues.map((value) => ({
+      value,
+      label: messages.rangeShortcuts[value],
+    }));
 
   const activeDate = useMemo(() => {
     const key = activeBoundary === "start" ? "startAt" : "endAt";
@@ -198,30 +206,24 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
   const activeHour = activeDate.getHours();
   const activeMinute = Math.floor(activeDate.getMinutes() / 5) * 5;
 
-  const calendarTitle = useMemo(() => {
-    return visibleMonth.toLocaleDateString(
-      locale === "zh" ? "zh-CN" : "en-US",
-      {
-        year: "numeric",
-        month: "long",
-      },
-    );
-  }, [visibleMonth, locale]);
+  const calendarTitle = format.month(visibleMonth);
 
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(visibleMonth);
-    const firstDay = monthStart.getDay();
+    const firstDay = (monthStart.getDay() - weekStartsOn + 7) % 7;
     const gridStart = addDays(monthStart, -firstDay);
 
     return Array.from({ length: 42 }, (_, index) => {
       const date = addDays(gridStart, index);
       const timestamp = date.getTime();
-      const start = draft.startAt
-        ? startOfDay(new Date(draft.startAt)).getTime()
-        : null;
-      const end = draft.endAt
-        ? startOfDay(new Date(draft.endAt)).getTime()
-        : null;
+      const start =
+        draft.startAt !== null
+          ? startOfDay(new Date(draft.startAt)).getTime()
+          : null;
+      const end =
+        draft.endAt !== null
+          ? startOfDay(new Date(draft.endAt)).getTime()
+          : null;
       const rangeStart =
         start !== null && end !== null ? Math.min(start, end) : null;
       const rangeEnd =
@@ -230,7 +232,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
       return {
         date,
         key: toDateKey(date),
-        label: String(date.getDate()),
+        label: format.number(date.getDate()),
         muted: date.getMonth() !== visibleMonth.getMonth(),
         today: toDateKey(date) === toDateKey(new Date()),
         selectedStart: start === timestamp,
@@ -242,7 +244,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
           timestamp < rangeEnd,
       };
     });
-  }, [visibleMonth, draft]);
+  }, [visibleMonth, draft, weekStartsOn, format]);
 
   const updatePanelPosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -292,7 +294,6 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      updatePanelPosition();
       window.addEventListener("resize", updatePanelPosition);
       window.addEventListener("scroll", updatePanelPosition, true);
       document.addEventListener("mousedown", handleOutsideClick);
@@ -307,8 +308,24 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
     };
   }, [isOpen, updatePanelPosition, handleOutsideClick, handleKeydown]);
 
+  useLayoutEffect(() => {
+    if (isOpen) updatePanelPosition();
+  }, [isOpen, resolvedLocale, weekDays, shortcuts, updatePanelPosition]);
+
+  const focusedDay = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    const day = focusedDay.current;
+    if (isOpen && day && document.activeElement === document.body) {
+      const fallback = panelRef.current?.querySelector<HTMLButtonElement>(
+        ".day-button:not(.is-muted)",
+      );
+      (day.isConnected ? day : fallback)?.focus();
+    }
+  }, [isOpen, weekStartsOn]);
+
   const openPanel = () => {
     if (disabled) return;
+    focusedDay.current = null;
     const initialDraft = normalizeRange(value);
     setDraft(initialDraft);
     const anchor = initialDraft.startAt ?? initialDraft.endAt ?? Date.now();
@@ -416,7 +433,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
           triggerGlassRef(node);
         }}
         type="button"
-        className={`range-trigger ${!value.startAt && !value.endAt ? "is-placeholder" : ""}`.trim()}
+        className={`range-trigger ${isPlaceholder ? "is-placeholder" : ""}`.trim()}
         disabled={disabled}
         onClick={() => (isOpen ? closePanel() : openPanel())}
       >
@@ -430,42 +447,58 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
               panelRef.current = node;
               panelGlassRef(node);
             }}
+            onFocus={(event) => {
+              focusedDay.current =
+                event.target instanceof HTMLButtonElement &&
+                event.target.dataset.date
+                  ? event.target
+                  : null;
+            }}
+            onBlur={(event) => {
+              if (event.relatedTarget) focusedDay.current = null;
+            }}
             className="range-panel"
             style={panelStyle}
             data-placement={panelPlacement}
           >
-            <aside className="shortcut-column">
-              <div className="panel-title">{shortcutsLabel}</div>
-              {shortcuts.map((shortcut) => (
-                <button
-                  key={shortcut.value}
-                  type="button"
-                  className="shortcut-button"
-                  onClick={() => applyShortcut(shortcut.value)}
-                >
-                  {shortcut.label}
-                </button>
-              ))}
-            </aside>
+            {resolvedShortcuts.length > 0 && (
+              <aside className="shortcut-column">
+                <div className="panel-title">
+                  {shortcutsLabel ?? messages.range.shortcutsLabel}
+                </div>
+                {resolvedShortcuts.map((shortcut) => (
+                  <button
+                    key={shortcut.value}
+                    type="button"
+                    className="shortcut-button"
+                    onClick={() => applyShortcut(shortcut.value)}
+                  >
+                    {shortcut.label}
+                  </button>
+                ))}
+              </aside>
+            )}
 
             <section className="calendar-column">
-              <div className="panel-title">{calendarLabel}</div>
+              <div className="panel-title">
+                {calendarLabel ?? messages.range.calendarLabel}
+              </div>
               <div className="boundary-switch">
                 <button
                   type="button"
                   className={`boundary-button ${activeBoundary === "start" ? "is-active" : ""}`.trim()}
                   onClick={() => setActiveBoundary("start")}
                 >
-                  <span>{startLabel}</span>
-                  <strong>{formatDateTime(draft.startAt)}</strong>
+                  <span>{startLabel ?? messages.range.startLabel}</span>
+                  <strong>{format.dateTime(draft.startAt)}</strong>
                 </button>
                 <button
                   type="button"
                   className={`boundary-button ${activeBoundary === "end" ? "is-active" : ""}`.trim()}
                   onClick={() => setActiveBoundary("end")}
                 >
-                  <span>{endLabel}</span>
-                  <strong>{formatDateTime(draft.endAt)}</strong>
+                  <span>{endLabel ?? messages.range.endLabel}</span>
+                  <strong>{format.dateTime(draft.endAt)}</strong>
                 </button>
               </div>
 
@@ -473,6 +506,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                 <button
                   type="button"
                   className="month-button"
+                  aria-label={messages.range.previousMonth}
                   onClick={() => shiftMonth(-1)}
                 >
                   ‹
@@ -481,6 +515,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                 <button
                   type="button"
                   className="month-button"
+                  aria-label={messages.range.nextMonth}
                   onClick={() => shiftMonth(1)}
                 >
                   ›
@@ -488,8 +523,8 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
               </div>
 
               <div className="week-grid">
-                {weekDays.map((day) => (
-                  <span key={day}>{day}</span>
+                {weekdays.map((day, index) => (
+                  <span key={index}>{day}</span>
                 ))}
               </div>
 
@@ -499,6 +534,8 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                     key={day.key}
                     type="button"
                     className={`day-button ${day.muted ? "is-muted" : ""} ${day.today ? "is-today" : ""} ${day.selectedStart ? "is-selected-start" : ""} ${day.selectedEnd ? "is-selected-end" : ""} ${day.inRange ? "is-in-range" : ""}`.trim()}
+                    data-date={day.key}
+                    aria-label={format.day(day.date)}
                     onClick={() => setBoundaryDate(day.date)}
                   >
                     {day.label}
@@ -508,7 +545,9 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
             </section>
 
             <section className="time-column">
-              <div className="panel-title">{timeLabel}</div>
+              <div className="panel-title">
+                {timeLabel ?? messages.range.timeLabel}
+              </div>
               <div className="time-lists">
                 <div className="time-list">
                   {hours.map((hour) => (
@@ -518,7 +557,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                       className={`time-option ${activeHour === hour ? "is-active" : ""}`.trim()}
                       onClick={() => setBoundaryTime(hour, activeMinute)}
                     >
-                      {String(hour).padStart(2, "0")}
+                      {format.timeNumber(hour)}
                     </button>
                   ))}
                 </div>
@@ -530,7 +569,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                       className={`time-option ${activeMinute === minute ? "is-active" : ""}`.trim()}
                       onClick={() => setBoundaryTime(activeHour, minute)}
                     >
-                      {String(minute).padStart(2, "0")}
+                      {format.timeNumber(minute)}
                     </button>
                   ))}
                 </div>
@@ -543,7 +582,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                 className="text-button"
                 onClick={clearRange}
               >
-                {clearLabel}
+                {clearLabel ?? messages.common.clear}
               </button>
               <span className="action-spacer"></span>
               <button
@@ -551,14 +590,14 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
                 className="text-button"
                 onClick={closePanel}
               >
-                {cancelLabel}
+                {cancelLabel ?? messages.common.cancel}
               </button>
               <button
                 type="button"
                 className="confirm-button"
                 onClick={confirmRange}
               >
-                {confirmLabel}
+                {confirmLabel ?? messages.common.confirm}
               </button>
             </footer>
           </div>,

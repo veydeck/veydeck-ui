@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
@@ -20,6 +22,9 @@ interface Action {
   tooltip?: string;
   handler: () => void;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(
   defineProps<{
@@ -166,7 +171,9 @@ const vGlass = useGlass(() => props.glass, "control");
       @keydown="handleTriggerKeydown"
     >
       <VeyIcon class="vl-action-btn-icon" name="settings" :size="16" />
-      <span class="vl-action-btn-text">{{ label || "操作" }}</span>
+      <span class="vl-action-btn-text">{{
+        label ?? messages.controls.actionMenu
+      }}</span>
     </button>
     <teleport to="body">
       <transition name="vl-fade">

@@ -8,6 +8,7 @@
 | -------------------- | -------------------------------------------- |
 | `@veydeck/tokens`    | VDL 主题变量、颜色、间距、圆角、阴影和层级。 |
 | `@veydeck/icons`     | SVG 图标、命名空间图标表和兜底图标。         |
+| `@veydeck/locale`    | Vue 与 React 共用的语言包和格式化。          |
 | `@veydeck/vue`       | Vue 3 基础组件库。                           |
 | `@veydeck/react`     | React 19 基础组件库。                        |
 | `@veydeck/suite-sdk` | 套件 iframe 与主控通信 SDK。                 |
@@ -50,9 +51,12 @@ Pull Request 和 `main` 分支推送必须通过完整质量检查；软件包�
 
 ```bash
 pnpm --filter @veydeck/icons build
+pnpm --filter @veydeck/locale build
 pnpm --filter @veydeck/vue build
 pnpm --filter @veydeck/react build
 ```
+
+首次发布国际化功能时，先发布 `@veydeck/locale`，再发布依赖该版本的 Vue 和 React 包。
 
 ## 使用示例
 

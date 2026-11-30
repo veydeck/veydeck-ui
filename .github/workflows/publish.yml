@@ -162,10 +162,11 @@ jobs:
           }
           const dependencyDirectories = {
             '@veydeck/icons': 'packages/icons/package.json',
+            '@veydeck/locale': 'packages/locale/package.json',
             '@veydeck/tokens': 'packages/tokens/package.json'
           }
           const manifest = JSON.parse(readFileSync(packageDirectories[process.env.RELEASE_PACKAGE], 'utf8'))
-          for (const name of ['@veydeck/icons', '@veydeck/tokens']) {
+          for (const name of ['@veydeck/icons', '@veydeck/tokens', '@veydeck/locale']) {
             const declaredVersion = manifest.dependencies[name]
             const dependencyVersion = declaredVersion?.startsWith('workspace:')
               ? JSON.parse(readFileSync(dependencyDirectories[name], 'utf8')).version

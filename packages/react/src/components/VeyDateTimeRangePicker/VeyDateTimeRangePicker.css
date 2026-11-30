@@ -54,7 +54,7 @@
   z-index: calc(var(--vdl-z-index-modal) + 1);
   display: grid;
   grid-template-columns: 120px 1fr 116px;
-  grid-template-rows: auto 48px;
+  grid-template-rows: auto minmax(48px, auto);
   gap: var(--vdl-space-3);
   padding: var(--vdl-space-3);
   border: 1px solid var(--vdl-border-strong);
@@ -66,8 +66,13 @@
   overflow: auto;
 }
 
+.range-panel:not(:has(.shortcut-column)) {
+  grid-template-columns: minmax(0, 1fr) 116px;
+}
+
 @media (max-width: 640px) {
-  .range-panel {
+  .range-panel,
+  .range-panel:not(:has(.shortcut-column)) {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
   }
@@ -80,6 +85,7 @@
 }
 
 .panel-title {
+  overflow-wrap: anywhere;
   margin-bottom: var(--vdl-space-2);
   color: var(--vdl-text-muted);
   font-size: var(--vdl-font-caption);
@@ -105,7 +111,8 @@
 }
 
 .shortcut-button {
-  height: 30px;
+  min-height: 30px;
+  overflow-wrap: anywhere;
   border-radius: var(--vdl-radius-sm);
   background: var(--vdl-bg-muted);
   color: var(--vdl-text-secondary);
@@ -254,6 +261,7 @@
 .panel-actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--vdl-space-2);
   border-top: 1px solid var(--vdl-border-subtle);
@@ -266,7 +274,9 @@
 
 .text-button,
 .confirm-button {
-  height: 30px;
+  min-height: 30px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   padding: 0 var(--vdl-space-3);
   border-radius: var(--vdl-radius-md);
   font-size: var(--vdl-font-body-sm);

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
@@ -27,10 +29,11 @@ interface Props {
   type?: "primary" | "danger" | "warning";
 }
 
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
+
 const props = withDefaults(defineProps<Props>(), {
   glass: undefined,
-  confirmText: "确定",
-  cancelText: "取消",
   type: "primary",
 });
 
@@ -90,7 +93,7 @@ const vGlass = useGlass(() => props.glass, "surface");
               class="vl-modal-btn is-cancel"
               @click="emit('cancel')"
             >
-              {{ cancelText }}
+              {{ cancelText ?? messages.common.cancel }}
             </button>
             <button
               class="vl-modal-btn"
@@ -98,7 +101,7 @@ const vGlass = useGlass(() => props.glass, "surface");
               :class="[`is-${type}`]"
               @click="emit('confirm')"
             >
-              {{ confirmText }}
+              {{ confirmText ?? messages.common.confirm }}
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 {
   "name": "@veydeck/vue",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Veydeck Vue 3 UI Component Library",
   "license": "MIT",
   "type": "module",
@@ -24,7 +24,8 @@
   ],
   "dependencies": {
     "@veydeck/icons": "workspace:*",
-    "@veydeck/tokens": "workspace:*"
+    "@veydeck/tokens": "workspace:*",
+    "@veydeck/locale": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.0.0"

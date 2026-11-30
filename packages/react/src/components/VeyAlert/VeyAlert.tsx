@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useState } from "react";
 import type { VeyGlassValue } from "../../glass";
 import { useGlass } from "../../internal/use-glass";
@@ -31,12 +32,13 @@ export const VeyAlert: React.FC<VeyAlertProps> = ({
   showIcon = false,
   closable = false,
   onClose,
-  closeLabel = "Close alert",
+  closeLabel,
   className = "",
   children,
   glass,
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   const [visible, setVisible] = useState(true);
 
@@ -74,7 +76,7 @@ export const VeyAlert: React.FC<VeyAlertProps> = ({
         <button
           type="button"
           className="vl-alert-close"
-          aria-label={closeLabel}
+          aria-label={closeLabel ?? messages.controls.closeAlert}
           onClick={handleClose}
         >
           ×

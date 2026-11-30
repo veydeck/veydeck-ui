@@ -1,4 +1,5 @@
 import React from "react";
+import { useVeyLocale } from "../../locale";
 import "./VeyLoading.css";
 
 export interface VeyLoadingProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -18,6 +19,7 @@ export const VeyLoading: React.FC<VeyLoadingProps> = ({
   children,
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   return (
     <div
       className={`vl-loading-host ${cover ? "is-cover" : ""} ${
@@ -28,9 +30,14 @@ export const VeyLoading: React.FC<VeyLoadingProps> = ({
     >
       {children}
       {loading && (
-        <div className="vl-loading-mask" role="status" aria-live="polite">
+        <div
+          className="vl-loading-mask"
+          role="status"
+          aria-live="polite"
+          aria-label={text || messages.common.loading}
+        >
           <div className="vl-loading-spinner">
-            <svg className="vl-spinner" viewBox="0 0 50 50">
+            <svg aria-hidden="true" className="vl-spinner" viewBox="0 0 50 50">
               <circle
                 className="path"
                 cx="25"

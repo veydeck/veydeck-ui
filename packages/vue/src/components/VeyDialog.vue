@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
@@ -13,6 +14,7 @@ defineOptions({
  */
 
 interface Props {
+  closeLabel?: string;
   glass?: VeyGlassValue;
   /** 对话框是否显示 */
   visible: boolean;
@@ -25,6 +27,9 @@ interface Props {
   /** 对话框遮罩层级，默认使用 VDL modal 层级 */
   zIndex?: number | string;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
   glass: undefined,
@@ -92,7 +97,7 @@ const vGlass = useGlass(() => props.glass, "surface");
             <button
               class="vl-dialog-close-btn"
               @click="emit('close')"
-              aria-label="Close dialog"
+              :aria-label="closeLabel ?? messages.controls.closeDialog"
             >
               &times;
             </button>

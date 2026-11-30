@@ -23,6 +23,7 @@ export default defineConfig({
       external: [
         "vue",
         "@veydeck/icons",
+        "@veydeck/locale",
         "@veydeck/tokens",
         "@veydeck/tokens/glass",
       ],

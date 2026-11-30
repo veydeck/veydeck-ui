@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React from "react";
 import { createPortal } from "react-dom";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
@@ -67,11 +68,12 @@ const ToastView: React.FC<{
 export const VeyToast: React.FC<VeyToastProps> = ({
   toasts = [],
   onClose,
-  closeLabel = "Close notification",
+  closeLabel,
   glass,
   className = "",
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   if (typeof document === "undefined") return null;
 
   return createPortal(
@@ -85,7 +87,7 @@ export const VeyToast: React.FC<VeyToastProps> = ({
         <ToastView
           key={toast.id}
           toast={toast}
-          closeLabel={closeLabel}
+          closeLabel={closeLabel ?? messages.controls.closeNotification}
           glass={glass}
           onClose={onClose}
         />

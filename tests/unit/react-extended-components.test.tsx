@@ -162,7 +162,7 @@ describe("React 扩展组件行为", () => {
     render(
       <VeyPagination currentPage={1} totalPages={3} onPageChange={onPage} />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await userEvent.click(screen.getByRole("button", { name: "下一页" }));
     expect(onPage).toHaveBeenCalledWith(2);
   });
 

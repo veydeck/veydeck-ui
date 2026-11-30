@@ -116,3 +116,12 @@ export type {
   DateTimeRangeValue,
   ShortcutOption,
 } from "./components/VeyDateTimeRangePicker/VeyDateTimeRangePicker";
+
+export { VeyLocaleProvider } from "./locale";
+export { zhCN, enUS } from "@veydeck/locale";
+export type {
+  VeyLocaleMessages,
+  VeyLocaleOverrides,
+  VeyLocalePack,
+} from "@veydeck/locale";
+export type { VeyLocaleProviderProps } from "./locale";

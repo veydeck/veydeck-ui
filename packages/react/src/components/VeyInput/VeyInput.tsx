@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useId, useState } from "react";
 import type { VeyGlassValue } from "../../glass";
 import { useGlass } from "../../internal/use-glass";
@@ -82,6 +83,7 @@ export function VeyInput<T extends string | number | null = string>({
   className = "",
   ...rest
 }: VeyInputProps<T>) {
+  const { messages } = useVeyLocale();
   const glassRef = useGlass<HTMLDivElement | HTMLTextAreaElement>(
     glass,
     "input",
@@ -167,7 +169,11 @@ export function VeyInput<T extends string | number | null = string>({
               className="vl-input-password-toggle"
               onClick={togglePasswordVisibility}
               disabled={disabled}
-              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+              aria-label={
+                isPasswordVisible
+                  ? messages.controls.hidePassword
+                  : messages.controls.showPassword
+              }
               aria-pressed={isPasswordVisible}
             >
               <VeyIcon

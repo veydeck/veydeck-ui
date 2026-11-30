@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 /**
@@ -21,6 +23,9 @@ interface Props {
   /** 关闭按钮的无障碍标签 */
   closeLabel?: string;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
   glass: undefined,
@@ -73,7 +78,7 @@ function alertIcon(type: NonNullable<Props["type"]>) {
         v-if="closable"
         type="button"
         class="vl-alert-close"
-        :aria-label="closeLabel ?? 'Close alert'"
+        :aria-label="closeLabel ?? messages.controls.closeAlert"
         @click="handleClose"
       >
         ×

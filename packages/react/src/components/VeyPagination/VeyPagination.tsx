@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useMemo } from "react";
 import type { VeyGlassValue } from "../../glass";
 import { useGlass } from "../../internal/use-glass";
@@ -31,13 +32,15 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
   totalPages,
   maxVisibleButtons = 5,
   onPageChange,
-  ariaLabel = "Pagination",
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
+  ariaLabel,
+  previousLabel,
+  nextLabel,
   glass,
   className = "",
   ...rest
 }) => {
+  const { locale, messages } = useVeyLocale();
+  const formatNumber = new Intl.NumberFormat(locale);
   const pages = useMemo(() => {
     const total = totalPages;
     const current = currentPage;
@@ -93,7 +96,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
   return (
     <nav
       className={`vl-pagination ${className}`.trim()}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? messages.pagination.label}
       {...rest}
     >
       <PaginationButton
@@ -102,7 +105,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
         className="vl-pagination-btn"
         onClick={() => changePage(currentPage - 1)}
         disabled={currentPage === 1}
-        aria-label={previousLabel}
+        aria-label={previousLabel ?? messages.pagination.previous}
       >
         &lt;
       </PaginationButton>
@@ -126,9 +129,9 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
             className={`vl-pagination-btn ${isActive ? "active" : ""} ${isEllipsis ? "ellipsis" : ""}`.trim()}
             onClick={() => changePage(page)}
             aria-current={isActive ? "page" : undefined}
-            aria-label={`Page ${page}`}
+            aria-label={messages.pagination.page(formatNumber.format(page))}
           >
-            {page}
+            {formatNumber.format(page)}
           </PaginationButton>
         );
       })}
@@ -139,7 +142,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
         className="vl-pagination-btn"
         onClick={() => changePage(currentPage + 1)}
         disabled={currentPage === totalPages}
-        aria-label={nextLabel}
+        aria-label={nextLabel ?? messages.pagination.next}
       >
         &gt;
       </PaginationButton>

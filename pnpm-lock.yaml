@@ -89,6 +89,9 @@ importers:
       "@veydeck/icons":
         specifier: workspace:*
         version: link:../icons
+      "@veydeck/locale":
+        specifier: workspace:*
+        version: link:../locale
       "@veydeck/tokens":
         specifier: workspace:*
         version: link:../tokens
@@ -112,6 +115,9 @@ importers:
       "@veydeck/icons":
         specifier: workspace:*
         version: link:../icons
+      "@veydeck/locale":
+        specifier: workspace:*
+        version: link:../locale
       "@veydeck/tokens":
         specifier: workspace:*
         version: link:../tokens

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import { provide } from "vue";
 
 /**
@@ -7,9 +9,13 @@ import { provide } from "vue";
  */
 
 interface Props {
+  ariaLabel?: string;
   /** 分隔符 */
   separator?: string;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
   separator: "/",
@@ -19,7 +25,10 @@ provide("vl-breadcrumb-separator", props.separator);
 </script>
 
 <template>
-  <nav class="vl-breadcrumb" aria-label="Breadcrumb">
+  <nav
+    class="vl-breadcrumb"
+    :aria-label="ariaLabel ?? messages.controls.breadcrumb"
+  >
     <slot></slot>
   </nav>
 </template>

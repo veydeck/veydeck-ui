@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 /**
@@ -24,6 +25,10 @@ export interface VeyTableColumn {
   headerSlot?: string;
   fixed?: "left" | "right";
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
+const formatNumber = computed(() => new Intl.NumberFormat(locale.value.locale));
 
 const props = withDefaults(
   defineProps<{
@@ -54,11 +59,8 @@ const props = withDefaults(
   {
     glass: undefined,
     border: false,
-    emptyText: "暂无数据",
     selectable: false,
     selectedRowKeys: () => [],
-    selectAllLabel: "Select all rows on this page",
-    selectRowLabel: "Select row",
     selectionColumnWidth: 48,
   },
 );
@@ -161,7 +163,8 @@ function isRowSelectable(row: T, index: number) {
 function resolveSelectRowLabel(row: T, index: number) {
   return typeof props.selectRowLabel === "function"
     ? props.selectRowLabel(row, index)
-    : props.selectRowLabel;
+    : (props.selectRowLabel ??
+        messages.value.table.selectRow(formatNumber.value.format(index + 1)));
 }
 
 /** 发出受控选择状态更新。 */
@@ -219,7 +222,7 @@ const vGlass = useGlass(() => props.glass, "surface");
                   :model-value="allPageRowsSelected"
                   :indeterminate="somePageRowsSelected"
                   :disabled="selectableRows.length === 0"
-                  :aria-label="selectAllLabel"
+                  :aria-label="selectAllLabel ?? messages.table.selectAll"
                   data-ui="table-select-all"
                   @change="updatePageSelection"
                 />
@@ -318,7 +321,9 @@ const vGlass = useGlass(() => props.glass, "surface");
               class="vl-table-empty-cell"
             >
               <slot name="empty">
-                <div class="vl-table-empty">{{ emptyText }}</div>
+                <div class="vl-table-empty">
+                  {{ emptyText ?? messages.common.empty }}
+                </div>
               </slot>
             </td>
           </tr>

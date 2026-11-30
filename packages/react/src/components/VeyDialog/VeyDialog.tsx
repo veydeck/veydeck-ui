@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { activateModalLifecycle } from "../../internal/modal-lifecycle";
@@ -6,6 +7,7 @@ import { useGlass } from "../../internal/use-glass";
 import "./VeyDialog.css";
 
 export interface VeyDialogProps extends React.HTMLAttributes<HTMLDivElement> {
+  closeLabel?: string;
   /** 对话框是否显示 */
   visible: boolean;
   /** 对话框标题 */
@@ -27,6 +29,7 @@ export interface VeyDialogProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const VeyDialog: React.FC<VeyDialogProps> = ({
+  closeLabel,
   visible,
   title,
   width = "500px",
@@ -40,6 +43,7 @@ export const VeyDialog: React.FC<VeyDialogProps> = ({
   glass,
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const cardRef = useRef<HTMLDivElement>(null);
   const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   const titleId = useId();
@@ -93,7 +97,7 @@ export const VeyDialog: React.FC<VeyDialogProps> = ({
             type="button"
             className="vl-dialog-close-btn"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={closeLabel ?? messages.controls.closeDialog}
           >
             &times;
           </button>

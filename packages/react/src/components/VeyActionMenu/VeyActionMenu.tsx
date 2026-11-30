@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
@@ -33,13 +34,14 @@ export interface VeyActionMenuProps extends React.HTMLAttributes<HTMLDivElement>
 
 export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   actions,
-  label = "操作",
+  label,
   disabled = false,
   defaultIcon = "settings",
   glass,
   className = "",
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const [showMenu, setShowMenu] = useState(false);
   const [dropdownPositioned, setDropdownPositioned] = useState(false);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
@@ -190,7 +192,9 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
         aria-expanded={showMenu}
       >
         <VeyIcon className="vl-action-btn-icon" name="settings" size={16} />
-        <span className="vl-action-btn-text">{label}</span>
+        <span className="vl-action-btn-text">
+          {label ?? messages.controls.actionMenu}
+        </span>
       </button>
 
       {showMenu &&

@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React from "react";
 import type { VeyGlassValue } from "../../glass";
 import { useGlass } from "../../internal/use-glass";
@@ -18,6 +19,7 @@ export interface VeyMenuProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
   "onChange" | "onSelect"
 > {
+  ariaLabel?: string;
   /** 当前选中的菜单项 key */
   value: string;
   /** 菜单项列表 (带分组) */
@@ -28,6 +30,7 @@ export interface VeyMenuProps extends Omit<
 }
 
 export const VeyMenu: React.FC<VeyMenuProps> = ({
+  ariaLabel,
   value,
   items = [],
   onChange,
@@ -35,6 +38,7 @@ export const VeyMenu: React.FC<VeyMenuProps> = ({
   className = "",
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const glassRef = useGlass<HTMLElement>(glass, "surface");
   const handleSelect = (key: string) => {
     onChange?.(key);
@@ -64,7 +68,7 @@ export const VeyMenu: React.FC<VeyMenuProps> = ({
     <nav
       ref={glassRef}
       className={`vl-menu ${className}`.trim()}
-      aria-label="Menu"
+      aria-label={ariaLabel ?? messages.controls.menu}
       onKeyDown={handleKeyDown}
       {...rest}
     >

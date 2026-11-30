@@ -31,8 +31,9 @@
 ## DateTimeRangePicker
 
 - **适用**：日志、审计、指标等起止时间范围；单一日期不使用。
-- **API**：`startAt/endAt`、本地化标签、`locale`、`weekDays`、`shortcuts`、`disabled` 和应用事件。
-- **交互与语义**：触发器打开视口自适应浮层；清除、取消不提交，确认后提交完整范围。
+- **API**：绑定值包含 Unix 毫秒字段 `startAt/endAt`。文案、`locale`、`weekDays` 与 `shortcuts` 为可选覆盖项，缺省时从当前语言解析。
+- **交互与语义**：触发器打开视口自适应浮层。确认提交草稿，清空提交空范围，取消丢弃草稿。切换语言时保留草稿、焦点与绑定值。
+- **日期与时区**：简体中文周一开周，美式英语周日开周。`weekDays` 按周日到周六传入。日历使用公历和浏览器本地时区。SSR 先显示占位文案，挂载后显示本地时间。
 - **受控值**：Vue `modelValue` 与 React `value` 均为必填。
 - **映射**：Vue `modelValue`/`apply`；React `value`/`onChange`。覆盖空值、快捷范围、自定义时间、窄屏和边缘翻转。
 

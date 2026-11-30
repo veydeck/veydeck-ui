@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { computed, ref, useId } from "vue";
@@ -42,6 +43,9 @@ interface Props {
   ariaDescribedby?: string;
   invalid?: boolean;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
   glass: undefined,
@@ -157,7 +161,11 @@ const vGlass = useGlass(() => props.glass, "input");
           type="button"
           class="vl-input-password-toggle"
           :disabled="disabled"
-          :aria-label="isPasswordVisible ? 'Hide password' : 'Show password'"
+          :aria-label="
+            isPasswordVisible
+              ? messages.controls.hidePassword
+              : messages.controls.showPassword
+          "
           :aria-pressed="isPasswordVisible"
           @click="togglePasswordVisibility"
         >

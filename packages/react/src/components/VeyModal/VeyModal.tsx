@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { activateModalLifecycle } from "../../internal/modal-lifecycle";
@@ -30,8 +31,8 @@ export const VeyModal: React.FC<VeyModalProps> = ({
   visible,
   title,
   message,
-  confirmText = "确定",
-  cancelText = "取消",
+  confirmText,
+  cancelText,
   type = "primary",
   onConfirm,
   onCancel,
@@ -39,6 +40,7 @@ export const VeyModal: React.FC<VeyModalProps> = ({
   className = "",
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const cardRef = useRef<HTMLDivElement>(null);
   const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   const titleId = useId();
@@ -91,14 +93,14 @@ export const VeyModal: React.FC<VeyModalProps> = ({
             className="vl-modal-btn is-cancel"
             onClick={onCancel}
           >
-            {cancelText}
+            {cancelText ?? messages.common.cancel}
           </button>
           <button
             type="button"
             className={`vl-modal-btn is-${type}`}
             onClick={onConfirm}
           >
-            {confirmText}
+            {confirmText ?? messages.common.confirm}
           </button>
         </div>
       </div>

@@ -69,3 +69,11 @@ export type {
   VeyGlassMode,
   VeyGlassProfile,
 } from "./glass";
+
+export { VeyLocaleProvider } from "./locale";
+export { zhCN, enUS } from "@veydeck/locale";
+export type {
+  VeyLocaleMessages,
+  VeyLocaleOverrides,
+  VeyLocalePack,
+} from "@veydeck/locale";

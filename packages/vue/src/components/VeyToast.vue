@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 /**
@@ -15,6 +17,9 @@ export interface ToastItem {
   title: string;
   message: string;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(
   defineProps<{
@@ -66,7 +71,7 @@ const vGlass = useGlass(() => props.glass, "surface");
           <button
             type="button"
             class="vl-toast-close"
-            :aria-label="closeLabel ?? 'Close notification'"
+            :aria-label="closeLabel ?? messages.controls.closeNotification"
             @click="emit('close', toast.id)"
           >
             ×

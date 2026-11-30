@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React from "react";
 import { VeyCheckbox } from "../VeyCheckbox/VeyCheckbox";
 import type { VeyGlassValue } from "../../glass";
@@ -105,7 +106,7 @@ export function VeyTable<T extends Record<string, any>>({
   data,
   columns,
   border = false,
-  emptyText = "暂无数据",
+  emptyText,
   rowKey,
   slots,
   headerSlots,
@@ -117,13 +118,15 @@ export function VeyTable<T extends Record<string, any>>({
   onSelectedRowKeysChange,
   onSelectionChange,
   rowSelectable,
-  selectAllLabel = "Select all rows on this page",
-  selectRowLabel = "Select row",
+  selectAllLabel,
+  selectRowLabel,
   selectionColumnWidth = 48,
   glass,
   className = "",
   ...rest
 }: VeyTableProps<T>) {
+  const { locale, messages } = useVeyLocale();
+  const formatNumber = new Intl.NumberFormat(locale);
   const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   const fixedOffset = (index: number, side: "left" | "right") => {
     const range =
@@ -179,7 +182,8 @@ export function VeyTable<T extends Record<string, any>>({
   const resolveSelectRowLabel = (row: T, index: number) =>
     typeof selectRowLabel === "function"
       ? selectRowLabel(row, index)
-      : selectRowLabel;
+      : (selectRowLabel ??
+        messages.table.selectRow(formatNumber.format(index + 1)));
   const emitSelection = (keys: React.Key[]) => {
     onSelectedRowKeysChange?.(keys);
     onSelectionChange?.(keys);
@@ -229,7 +233,7 @@ export function VeyTable<T extends Record<string, any>>({
                       checked={allPageRowsSelected}
                       indeterminate={somePageRowsSelected}
                       disabled={selectableRows.length === 0}
-                      ariaLabel={selectAllLabel}
+                      ariaLabel={selectAllLabel ?? messages.table.selectAll}
                       data-ui="table-select-all"
                       onChange={updatePageSelection}
                     />
@@ -335,7 +339,9 @@ export function VeyTable<T extends Record<string, any>>({
                   className="vl-table-empty-cell"
                 >
                   {emptySlot || (
-                    <div className="vl-table-empty">{emptyText}</div>
+                    <div className="vl-table-empty">
+                      {emptyText ?? messages.common.empty}
+                    </div>
                   )}
                 </td>
               </tr>

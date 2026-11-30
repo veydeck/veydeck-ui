@@ -1,7 +1,22 @@
 <script setup lang="ts">
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onBeforeUpdate,
+  onUpdated,
+  ref,
+  watch,
+} from "vue";
+import {
+  createRangeFormatters,
+  getRangeWeekdays,
+  rangeShortcutValues,
+} from "@veydeck/locale";
+import { useVeyLocale } from "../locale";
 import { computeFloatingPosition } from "../internal/floating-position";
 
 /**
@@ -24,29 +39,29 @@ interface Props {
   /** 绑定的时间范围，使用 Unix epoch milliseconds。 */
   modelValue: DateTimeRangeValue;
   /** 占位文案 */
-  placeholder: string;
+  placeholder?: string;
   /** 起始端标签 */
-  startLabel: string;
+  startLabel?: string;
   /** 结束端标签 */
-  endLabel: string;
+  endLabel?: string;
   /** 快捷范围标题 */
-  shortcutsLabel: string;
+  shortcutsLabel?: string;
   /** 日历标题 */
-  calendarLabel: string;
+  calendarLabel?: string;
   /** 时间标题 */
-  timeLabel: string;
+  timeLabel?: string;
   /** 清空按钮文案 */
-  clearLabel: string;
+  clearLabel?: string;
   /** 确认按钮文案 */
-  confirmLabel: string;
+  confirmLabel?: string;
   /** 取消按钮文案 */
-  cancelLabel: string;
+  cancelLabel?: string;
   /** 当前应用语言 */
-  locale: string;
+  locale?: string;
   /** 星期标题，长度为 7。 */
-  weekDays: string[];
+  weekDays?: string[];
   /** 快捷范围选项 */
-  shortcuts: ShortcutOption[];
+  shortcuts?: ShortcutOption[];
   /** 是否禁用 */
   disabled?: boolean;
 }
@@ -73,11 +88,39 @@ const panelPlacement = ref<"top" | "bottom">("bottom");
 const hours = Array.from({ length: 24 }, (_, index) => index);
 const minutes = Array.from({ length: 12 }, (_, index) => index * 5);
 
-const displayText = computed(() => {
-  if (!props.modelValue.startAt && !props.modelValue.endAt)
-    return props.placeholder;
-  return `${formatDateTime(props.modelValue.startAt)} - ${formatDateTime(props.modelValue.endAt)}`;
+const locale = useVeyLocale(() => props.locale);
+const messages = computed(() => locale.value.messages);
+const format = computed(() => createRangeFormatters(locale.value.locale));
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
 });
+
+const isPlaceholder = computed(
+  () =>
+    !mounted.value ||
+    (props.modelValue.startAt === null && props.modelValue.endAt === null),
+);
+const displayText = computed(() => {
+  if (isPlaceholder.value)
+    return props.placeholder ?? messages.value.range.placeholder;
+  return `${format.value.dateTime(props.modelValue.startAt)} - ${format.value.dateTime(props.modelValue.endAt)}`;
+});
+const weekdays = computed(() =>
+  getRangeWeekdays(
+    props.weekDays ?? format.value.weekdays,
+    format.value.weekdays,
+    locale.value.weekStartsOn,
+  ),
+);
+const resolvedShortcuts = computed(
+  () =>
+    props.shortcuts ??
+    rangeShortcutValues.map((value) => ({
+      value,
+      label: messages.value.rangeShortcuts[value],
+    })),
+);
 
 const activeDate = computed(() =>
   timestampToDate(draft.value[`${activeBoundary.value}At`]),
@@ -87,30 +130,24 @@ const activeMinute = computed(
   () => Math.floor(activeDate.value.getMinutes() / 5) * 5,
 );
 
-const calendarTitle = computed(() =>
-  visibleMonth.value.toLocaleDateString(
-    props.locale === "zh" ? "zh-CN" : "en-US",
-    {
-      year: "numeric",
-      month: "long",
-    },
-  ),
-);
+const calendarTitle = computed(() => format.value.month(visibleMonth.value));
 
 const calendarDays = computed(() => {
   const monthStart = startOfMonth(visibleMonth.value);
-  const firstDay = monthStart.getDay();
+  const firstDay = (monthStart.getDay() - locale.value.weekStartsOn + 7) % 7;
   const gridStart = addDays(monthStart, -firstDay);
 
   return Array.from({ length: 42 }, (_, index) => {
     const date = addDays(gridStart, index);
     const timestamp = date.getTime();
-    const start = draft.value.startAt
-      ? startOfDay(new Date(draft.value.startAt)).getTime()
-      : null;
-    const end = draft.value.endAt
-      ? startOfDay(new Date(draft.value.endAt)).getTime()
-      : null;
+    const start =
+      draft.value.startAt !== null
+        ? startOfDay(new Date(draft.value.startAt)).getTime()
+        : null;
+    const end =
+      draft.value.endAt !== null
+        ? startOfDay(new Date(draft.value.endAt)).getTime()
+        : null;
     const rangeStart =
       start !== null && end !== null ? Math.min(start, end) : null;
     const rangeEnd =
@@ -119,7 +156,7 @@ const calendarDays = computed(() => {
     return {
       date,
       key: toDateKey(date),
-      label: String(date.getDate()),
+      label: format.value.number(date.getDate()),
       muted: date.getMonth() !== visibleMonth.value.getMonth(),
       today: toDateKey(date) === toDateKey(new Date()),
       selectedStart: start === timestamp,
@@ -145,7 +182,7 @@ function normalizeRange(value: DateTimeRangeValue): DateTimeRangeValue {
 }
 
 function timestampToDate(value: number | null | undefined) {
-  return value ? new Date(value) : new Date();
+  return value == null ? new Date() : new Date(value);
 }
 
 function startOfMonth(date: Date) {
@@ -186,17 +223,6 @@ function toDateKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function formatDateTime(value: number | null) {
-  if (!value) return "--";
-  const date = new Date(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hour = String(date.getHours()).padStart(2, "0");
-  const minute = String(date.getMinutes()).padStart(2, "0");
-  return `${year}-${month}-${day} ${hour}:${minute}`;
 }
 
 function updatePanelPosition() {
@@ -339,6 +365,36 @@ watch(
   { deep: true },
 );
 
+watch(
+  [locale, () => props.weekDays, () => props.shortcuts],
+  () => {
+    if (isOpen.value) updatePanelPosition();
+  },
+  { flush: "post" },
+);
+
+let focusedDate: string | undefined;
+onBeforeUpdate(() => {
+  const active = document.activeElement;
+  focusedDate =
+    active instanceof HTMLElement && panelRef.value?.contains(active)
+      ? active.dataset.date
+      : undefined;
+});
+onUpdated(() => {
+  if (isOpen.value && focusedDate && document.activeElement === document.body) {
+    const day = panelRef.value?.querySelector<HTMLButtonElement>(
+      `[data-date="${focusedDate}"]`,
+    );
+    (
+      day ??
+      panelRef.value?.querySelector<HTMLButtonElement>(
+        ".day-button:not(.is-muted)",
+      )
+    )?.focus();
+  }
+});
+
 onBeforeUnmount(closePanel);
 const vGlass = useGlass(() => props.glass, "input");
 </script>
@@ -350,26 +406,27 @@ const vGlass = useGlass(() => props.glass, "input");
       type="button"
       v-glass
       class="range-trigger"
-      :class="{ 'is-placeholder': !modelValue.startAt && !modelValue.endAt }"
+      :class="{ 'is-placeholder': isPlaceholder }"
       :disabled="disabled"
       @click="isOpen ? closePanel() : openPanel()"
     >
       <span class="trigger-text">{{ displayText }}</span>
     </button>
 
-    <Teleport to="body">
+    <Teleport v-if="isOpen" to="body">
       <div
-        v-if="isOpen"
         ref="panelRef"
         v-glass
         class="range-panel"
         :style="panelStyle"
         :data-placement="panelPlacement"
       >
-        <aside class="shortcut-column">
-          <div class="panel-title">{{ shortcutsLabel }}</div>
+        <aside v-if="resolvedShortcuts.length" class="shortcut-column">
+          <div class="panel-title">
+            {{ shortcutsLabel ?? messages.range.shortcutsLabel }}
+          </div>
           <button
-            v-for="shortcut in shortcuts"
+            v-for="shortcut in resolvedShortcuts"
             :key="shortcut.value"
             type="button"
             class="shortcut-button"
@@ -380,7 +437,9 @@ const vGlass = useGlass(() => props.glass, "input");
         </aside>
 
         <section class="calendar-column">
-          <div class="panel-title">{{ calendarLabel }}</div>
+          <div class="panel-title">
+            {{ calendarLabel ?? messages.range.calendarLabel }}
+          </div>
           <div class="boundary-switch">
             <button
               type="button"
@@ -388,8 +447,8 @@ const vGlass = useGlass(() => props.glass, "input");
               :class="{ 'is-active': activeBoundary === 'start' }"
               @click="activeBoundary = 'start'"
             >
-              <span>{{ startLabel }}</span>
-              <strong>{{ formatDateTime(draft.startAt) }}</strong>
+              <span>{{ startLabel ?? messages.range.startLabel }}</span>
+              <strong>{{ format.dateTime(draft.startAt) }}</strong>
             </button>
             <button
               type="button"
@@ -397,23 +456,33 @@ const vGlass = useGlass(() => props.glass, "input");
               :class="{ 'is-active': activeBoundary === 'end' }"
               @click="activeBoundary = 'end'"
             >
-              <span>{{ endLabel }}</span>
-              <strong>{{ formatDateTime(draft.endAt) }}</strong>
+              <span>{{ endLabel ?? messages.range.endLabel }}</span>
+              <strong>{{ format.dateTime(draft.endAt) }}</strong>
             </button>
           </div>
 
           <div class="calendar-header">
-            <button type="button" class="month-button" @click="shiftMonth(-1)">
+            <button
+              type="button"
+              class="month-button"
+              :aria-label="messages.range.previousMonth"
+              @click="shiftMonth(-1)"
+            >
               ‹
             </button>
             <span>{{ calendarTitle }}</span>
-            <button type="button" class="month-button" @click="shiftMonth(1)">
+            <button
+              type="button"
+              class="month-button"
+              :aria-label="messages.range.nextMonth"
+              @click="shiftMonth(1)"
+            >
               ›
             </button>
           </div>
 
           <div class="week-grid">
-            <span v-for="day in weekDays" :key="day">{{ day }}</span>
+            <span v-for="(day, index) in weekdays" :key="index">{{ day }}</span>
           </div>
 
           <div class="day-grid">
@@ -429,6 +498,8 @@ const vGlass = useGlass(() => props.glass, "input");
                 'is-selected-end': day.selectedEnd,
                 'is-in-range': day.inRange,
               }"
+              :data-date="day.key"
+              :aria-label="format.day(day.date)"
               @click="setBoundaryDate(day.date)"
             >
               {{ day.label }}
@@ -437,7 +508,9 @@ const vGlass = useGlass(() => props.glass, "input");
         </section>
 
         <section class="time-column">
-          <div class="panel-title">{{ timeLabel }}</div>
+          <div class="panel-title">
+            {{ timeLabel ?? messages.range.timeLabel }}
+          </div>
           <div class="time-lists">
             <div class="time-list">
               <button
@@ -448,7 +521,7 @@ const vGlass = useGlass(() => props.glass, "input");
                 :class="{ 'is-active': activeHour === hour }"
                 @click="setBoundaryTime(hour, activeMinute)"
               >
-                {{ String(hour).padStart(2, "0") }}
+                {{ format.timeNumber(hour) }}
               </button>
             </div>
             <div class="time-list">
@@ -460,7 +533,7 @@ const vGlass = useGlass(() => props.glass, "input");
                 :class="{ 'is-active': activeMinute === minute }"
                 @click="setBoundaryTime(activeHour, minute)"
               >
-                {{ String(minute).padStart(2, "0") }}
+                {{ format.timeNumber(minute) }}
               </button>
             </div>
           </div>
@@ -468,14 +541,14 @@ const vGlass = useGlass(() => props.glass, "input");
 
         <footer class="panel-actions">
           <button type="button" class="text-button" @click="clearRange">
-            {{ clearLabel }}
+            {{ clearLabel ?? messages.common.clear }}
           </button>
           <span class="action-spacer"></span>
           <button type="button" class="text-button" @click="closePanel">
-            {{ cancelLabel }}
+            {{ cancelLabel ?? messages.common.cancel }}
           </button>
           <button type="button" class="confirm-button" @click="confirmRange">
-            {{ confirmLabel }}
+            {{ confirmLabel ?? messages.common.confirm }}
           </button>
         </footer>
       </div>
@@ -540,7 +613,7 @@ const vGlass = useGlass(() => props.glass, "input");
   z-index: calc(var(--vdl-z-index-modal) + 1);
   display: grid;
   grid-template-columns: 120px 1fr 116px;
-  grid-template-rows: auto 48px;
+  grid-template-rows: auto minmax(48px, auto);
   gap: var(--vdl-space-3);
   padding: var(--vdl-space-3);
   border: 1px solid var(--vdl-border-strong);
@@ -552,8 +625,13 @@ const vGlass = useGlass(() => props.glass, "input");
   overflow: auto;
 }
 
+.range-panel:not(:has(.shortcut-column)) {
+  grid-template-columns: minmax(0, 1fr) 116px;
+}
+
 @media (max-width: 640px) {
-  .range-panel {
+  .range-panel,
+  .range-panel:not(:has(.shortcut-column)) {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
   }
@@ -566,6 +644,7 @@ const vGlass = useGlass(() => props.glass, "input");
 }
 
 .panel-title {
+  overflow-wrap: anywhere;
   margin-bottom: var(--vdl-space-2);
   color: var(--vdl-text-muted);
   font-size: var(--vdl-font-caption);
@@ -591,7 +670,8 @@ const vGlass = useGlass(() => props.glass, "input");
 }
 
 .shortcut-button {
-  height: 30px;
+  min-height: 30px;
+  overflow-wrap: anywhere;
   border-radius: var(--vdl-radius-sm);
   background: var(--vdl-bg-muted);
   color: var(--vdl-text-secondary);
@@ -740,6 +820,7 @@ const vGlass = useGlass(() => props.glass, "input");
 .panel-actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--vdl-space-2);
   border-top: 1px solid var(--vdl-border-subtle);
@@ -752,7 +833,9 @@ const vGlass = useGlass(() => props.glass, "input");
 
 .text-button,
 .confirm-button {
-  height: 30px;
+  min-height: 30px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   padding: 0 var(--vdl-space-3);
   border-radius: var(--vdl-radius-md);
   font-size: var(--vdl-font-body-sm);

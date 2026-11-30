@@ -13,6 +13,8 @@
 | [反馈](./feedback.md)   | Alert、Toast、Loading、Empty、Tooltip、Icon                    |
 | [导航](./navigation.md) | Tabs、Menu、Breadcrumb、BreadcrumbItem                         |
 
+组件通用文案由两端的 `VeyLocaleProvider` 提供，默认使用简体中文。应用可切换语言、局部覆盖和扩展语言包。业务文案由消费应用提供。参见 [Vue 组件库用法](../../packages/vue/README.md#组件国际化)和 [React 组件库用法](../../packages/react/README.md#组件国际化)。
+
 ## 跨框架约定
 
 - 同一组件的业务语义、必填性、默认值和数据类型必须一致，不保留无意义的兼容别名。

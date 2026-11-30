@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import { computed, type PropType } from "vue";
@@ -7,6 +8,10 @@ import { computed, type PropType } from "vue";
  * @file VeyPagination.vue
  * @description Veydeck 平台自研分页组件，严格遵循 VDL 设计规范。
  */
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
+const formatNumber = computed(() => new Intl.NumberFormat(locale.value.locale));
 
 const props = defineProps({
   glass: {
@@ -25,9 +30,9 @@ const props = defineProps({
     type: Number,
     default: 5,
   },
-  ariaLabel: { type: String, default: "Pagination" },
-  previousLabel: { type: String, default: "Previous page" },
-  nextLabel: { type: String, default: "Next page" },
+  ariaLabel: String,
+  previousLabel: String,
+  nextLabel: String,
 });
 
 const emit = defineEmits(["page-change"]);
@@ -85,12 +90,16 @@ const vGlass = useGlass(() => props.glass, "control");
 </script>
 
 <template>
-  <nav class="vl-pagination" v-if="totalPages > 1" :aria-label="ariaLabel">
+  <nav
+    class="vl-pagination"
+    v-if="totalPages > 1"
+    :aria-label="ariaLabel ?? messages.pagination.label"
+  >
     <button
       v-glass
       class="vl-pagination-btn"
       type="button"
-      :aria-label="previousLabel"
+      :aria-label="previousLabel ?? messages.pagination.previous"
       @click="changePage(currentPage - 1)"
       :disabled="currentPage === 1"
     >
@@ -112,17 +121,17 @@ const vGlass = useGlass(() => props.glass, "control");
           active: page === currentPage,
         }"
         :aria-current="page === currentPage ? 'page' : undefined"
-        :aria-label="`Page ${page}`"
+        :aria-label="messages.pagination.page(formatNumber.format(page))"
         @click="changePage(page)"
       >
-        {{ page }}
+        {{ formatNumber.format(page) }}
       </button>
     </template>
     <button
       v-glass
       class="vl-pagination-btn"
       type="button"
-      :aria-label="nextLabel"
+      :aria-label="nextLabel ?? messages.pagination.next"
       @click="changePage(currentPage + 1)"
       :disabled="currentPage === totalPages"
     >

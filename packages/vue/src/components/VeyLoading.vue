@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
+
+const locale = useVeyLocale();
 /**
  * @file VeyLoading.vue
  * @description Veydeck 平台自研加载遮罩组件，严格遵循 VDL 设计规范。
@@ -28,10 +31,11 @@ defineProps<Props>();
         v-if="loading"
         class="vl-loading-mask"
         role="status"
+        :aria-label="text || locale.messages.common.loading"
         aria-live="polite"
       >
         <div class="vl-loading-spinner">
-          <svg class="vl-spinner" viewBox="0 0 50 50">
+          <svg aria-hidden="true" class="vl-spinner" viewBox="0 0 50 50">
             <circle
               class="path"
               cx="25"

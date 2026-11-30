@@ -1,3 +1,4 @@
+import { useVeyLocale } from "../../locale";
 import React, {
   useState,
   useRef,
@@ -61,7 +62,7 @@ const SCROLL_BOTTOM_THRESHOLD = 24;
 export const VeySelect: React.FC<VeySelectProps> = ({
   value,
   options,
-  placeholder = "请选择",
+  placeholder,
   disabled = false,
   id,
   name,
@@ -77,6 +78,7 @@ export const VeySelect: React.FC<VeySelectProps> = ({
   className = "",
   ...rest
 }) => {
+  const { messages } = useVeyLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPlacement, setDropdownPlacement] = useState<"top" | "bottom">(
     "bottom",
@@ -95,8 +97,10 @@ export const VeySelect: React.FC<VeySelectProps> = ({
 
   const selectedLabel = useMemo(() => {
     const selectedOption = options.find((opt) => opt.value === value);
-    return selectedOption ? selectedOption.label : placeholder;
-  }, [value, options, placeholder]);
+    return selectedOption
+      ? selectedOption.label
+      : (placeholder ?? messages.controls.selectPlaceholder);
+  }, [value, options, placeholder, messages.controls.selectPlaceholder]);
 
   const calculatePosition = useCallback(() => {
     if (!selectRef.current || !dropdownRef.current || !isOpen) return;

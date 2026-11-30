@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 import {
@@ -23,6 +24,9 @@ interface Option {
   disabled?: boolean;
   hint?: string;
 }
+
+const locale = useVeyLocale();
+const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(
   defineProps<{
@@ -68,7 +72,9 @@ const selectedLabel = computed(() => {
   const selectedOption = props.options.find(
     (opt) => opt.value === props.modelValue,
   );
-  return selectedOption ? selectedOption.label : props.placeholder || "请选择";
+  return selectedOption
+    ? selectedOption.label
+    : (props.placeholder ?? messages.value.controls.selectPlaceholder);
 });
 
 const calculatePosition = () => {
