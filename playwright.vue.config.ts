@@ -22,6 +22,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 900 },
   },
   projects: [
+    { name: "vue-chromium", use: { browserName: "chromium" } },
     { name: "vue-chrome", use: { browserName: "chromium", channel: "chrome" } },
     { name: "vue-edge", use: { browserName: "chromium", channel: "msedge" } },
     {

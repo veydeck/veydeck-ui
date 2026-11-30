@@ -28,6 +28,8 @@ import {
   VeySelect,
   VeyTable,
   VeyDateTimeRangePicker,
+  VeyLocaleProvider,
+  type VeyLocalePack,
 } from "@veydeck/vue";
 
 const componentAnchors = [
@@ -155,15 +157,13 @@ const rangeVal = ref({
   endAt: new Date(2025, 4, 20, 10, 30).getTime(),
 });
 
-const shortcutOptions = [
-  { label: "最近 15 分钟", value: "15m" as const },
-  { label: "最近 1 小时", value: "1h" as const },
-  { label: "最近 24 小时", value: "24h" as const },
-  { label: "最近 7 天", value: "7d" as const },
-  { label: "今天", value: "today" as const },
-];
-
-const weekDaysList = ["日", "一", "二", "三", "四", "五", "六"];
+defineProps<{ locale: string }>();
+const emit = defineEmits<{ toggleLocale: [] }>();
+const customLocale: VeyLocalePack = {
+  locale: "en-GB",
+  weekStartsOn: 1,
+  messages: { common: { empty: "Nothing to display" } },
+};
 
 // Tabs active state
 const activeTab = ref("tab1");
@@ -280,9 +280,14 @@ function toggleTheme() {
         <h2>Veydeck UI Component Workspace</h2>
         <p>调试设计语言 tokens、自研图标及基础 UI 组件</p>
       </div>
-      <VeyButton type="primary" @click="toggleTheme">
-        切换为 {{ theme === "dark" ? "明亮" : "暗黑" }} 主题
-      </VeyButton>
+      <div class="playground-header-actions">
+        <VeyButton data-ui="qa-locale-switch" @click="emit('toggleLocale')">
+          {{ locale === "en-US" ? "简体中文" : "English" }}
+        </VeyButton>
+        <VeyButton type="primary" @click="toggleTheme">
+          切换为 {{ theme === "dark" ? "明亮" : "暗黑" }} 主题
+        </VeyButton>
+      </div>
     </header>
 
     <div class="playground-layout">
@@ -1094,24 +1099,19 @@ function toggleTheme() {
                 <VeyDateTimeRangePicker
                   data-ui="qa-date-time-range"
                   v-model="rangeVal"
-                  placeholder="请选择时间范围"
-                  start-label="起始时间"
-                  end-label="结束时间"
-                  shortcuts-label="快捷范围"
-                  calendar-label="日历选择"
-                  time-label="具体时间"
-                  clear-label="清空"
-                  confirm-label="确认"
-                  cancel-label="取消"
-                  locale="zh"
-                  :week-days="weekDaysList"
-                  :shortcuts="shortcutOptions"
                   @apply="
                     (val) =>
                       addToast('success', '时间范围已应用', `已选中范围。`)
                   "
                 />
               </VeyFormItem>
+              <details>
+                <summary>局部语言和自定义语言包</summary>
+                <VeyLocaleProvider locale="en"><VeyEmpty /></VeyLocaleProvider>
+                <VeyLocaleProvider :locale="customLocale"
+                  ><VeyEmpty
+                /></VeyLocaleProvider>
+              </details>
             </div>
 
             <hr
@@ -1222,11 +1222,19 @@ body,
 .playground-header {
   flex-shrink: 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--vdl-space-3);
   justify-content: space-between;
   align-items: center;
   background-color: var(--vdl-bg-canvas);
   border-bottom: 1px solid var(--vdl-border-default);
   padding-bottom: 20px;
+}
+
+.playground-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vdl-space-2);
 }
 
 .playground-header h2 {

@@ -62,4 +62,46 @@ for (const app of [
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await expect(page.locator(".range-panel")).toBeHidden();
   });
+  test(`${app.name} 已打开的时间范围弹层随语言切换`, async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 800 });
+    await page.goto(app.url);
+    const trigger = page.locator(
+      '[data-ui="qa-date-time-range"] .range-trigger',
+    );
+    const pagination = page.locator('[data-ui="qa-pagination"]');
+    await expect(pagination).toHaveAccessibleName("分页");
+    await trigger.click();
+    const panel = page.locator(".range-panel");
+    await expect(panel.locator(".week-grid span").first()).toHaveText("周一");
+    const activeDate = panel.locator(".is-selected-start");
+    const chosenDate = await activeDate.getAttribute("data-date");
+    await activeDate.focus();
+
+    const localeSwitch = page.locator('header [data-ui="qa-locale-switch"]');
+    await localeSwitch.dispatchEvent("click");
+    await expect(pagination).toHaveAccessibleName("Pagination");
+    await expect(panel.locator(".week-grid span").first()).toHaveText("Sun");
+    await expect(
+      panel.getByRole("button", { name: "Previous month" }),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Last 15 minutes" }),
+    ).toBeVisible();
+    await expect(panel.locator(`[data-date="${chosenDate}"]`)).toBeFocused();
+    await expect(activeDate).toHaveAttribute("data-date", chosenDate!);
+    const gridFirst = await panel
+      .locator(".day-button")
+      .first()
+      .getAttribute("data-date");
+    expect(new Date(`${gridFirst}T00:00:00Z`).getUTCDay()).toBe(0);
+
+    const confirm = panel.getByRole("button", { name: "Confirm" });
+    await confirm.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toContainText("05/20/2025");
+
+    await localeSwitch.click();
+    await expect(pagination).toHaveAccessibleName("分页");
+  });
 }

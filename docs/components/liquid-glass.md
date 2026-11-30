@@ -139,4 +139,6 @@ pnpm check:react
 pnpm test:e2e:react
 ```
 
+Vue 日常回归使用 Playwright 自带的 Chromium。首次运行前执行 `pnpm exec playwright install chromium`。Chrome、Edge、Firefox 和 WebKit 的专项验证使用 `pnpm test:e2e:vue:matrix`，运行环境需要预装这四个浏览器及其系统依赖。
+
 验收应覆盖明暗主题、Provider 动态更新、局部关闭、浮层同步、键盘焦点、窄容器、减少透明度、强制颜色、资源卸载和静止状态。真实折射需要在有细节的背景上比较折射开启与关闭结果，并确认前景文字像素不受滤镜影响。

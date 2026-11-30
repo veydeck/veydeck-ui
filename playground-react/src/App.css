@@ -25,11 +25,19 @@ body,
 .playground-header {
   flex-shrink: 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--vdl-space-3);
   justify-content: space-between;
   align-items: center;
   background-color: var(--vdl-bg-canvas);
   border-bottom: 1px solid var(--vdl-border-default);
   padding-bottom: 20px;
+}
+
+.playground-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vdl-space-2);
 }
 
 .playground-header h2 {

@@ -26,6 +26,8 @@ import {
   VeySelect,
   VeyTable,
   VeyDateTimeRangePicker,
+  VeyLocaleProvider,
+  type VeyLocalePack,
 } from "@veydeck/react";
 import type { ToastItem, DateTimeRangeValue } from "@veydeck/react";
 import "./App.css";
@@ -128,15 +130,12 @@ function App() {
     endAt: new Date(2025, 4, 20, 10, 30).getTime(),
   });
 
-  const shortcutOptions = [
-    { label: "最近 15 分钟", value: "15m" as const },
-    { label: "最近 1 小时", value: "1h" as const },
-    { label: "最近 24 小时", value: "24h" as const },
-    { label: "最近 7 天", value: "7d" as const },
-    { label: "今天", value: "today" as const },
-  ];
-
-  const weekDaysList = ["日", "一", "二", "三", "四", "五", "六"];
+  const [locale, setLocale] = useState("zh-CN");
+  const customLocale: VeyLocalePack = {
+    locale: "en-GB",
+    weekStartsOn: 1,
+    messages: { common: { empty: "Nothing to display" } },
+  };
 
   // Tabs active state
   const [activeTab, setActiveTab] = useState("tab1");
@@ -273,16 +272,24 @@ function App() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   }
 
-  return (
+  const content = (
     <div className="playground-wrapper">
       <header className="playground-header">
         <div>
           <h2>Veydeck UI React Playground</h2>
           <p>调试设计语言 tokens、自研图标及基础 UI 组件 (React 19)</p>
         </div>
-        <VeyButton type="primary" onClick={toggleTheme}>
-          切换为 {theme === "dark" ? "明亮" : "暗黑"} 主题
-        </VeyButton>
+        <div className="playground-header-actions">
+          <VeyButton
+            data-ui="qa-locale-switch"
+            onClick={() => setLocale(locale === "en-US" ? "zh-CN" : "en-US")}
+          >
+            {locale === "en-US" ? "简体中文" : "English"}
+          </VeyButton>
+          <VeyButton type="primary" onClick={toggleTheme}>
+            切换为 {theme === "dark" ? "明亮" : "暗黑"} 主题
+          </VeyButton>
+        </div>
       </header>
 
       <div className="playground-layout">
@@ -1236,23 +1243,20 @@ function App() {
                     data-ui="qa-date-time-range"
                     value={rangeVal}
                     onChange={setRangeVal}
-                    placeholder="请选择时间范围"
-                    startLabel="起始时间"
-                    endLabel="结束时间"
-                    shortcutsLabel="快捷范围"
-                    calendarLabel="日历选择"
-                    timeLabel="具体时间"
-                    clearLabel="清空"
-                    confirmLabel="确认"
-                    cancelLabel="取消"
-                    locale="zh"
-                    weekDays={weekDaysList}
-                    shortcuts={shortcutOptions}
                     onApply={() =>
                       addToast("success", "时间范围已应用", "已选中范围。")
                     }
                   />
                 </VeyFormItem>
+                <details>
+                  <summary>局部语言和自定义语言包</summary>
+                  <VeyLocaleProvider locale="en">
+                    <VeyEmpty />
+                  </VeyLocaleProvider>
+                  <VeyLocaleProvider locale={customLocale}>
+                    <VeyEmpty />
+                  </VeyLocaleProvider>
+                </details>
               </div>
 
               <hr
@@ -1335,6 +1339,8 @@ function App() {
       </div>
     </div>
   );
+
+  return <VeyLocaleProvider locale={locale}>{content}</VeyLocaleProvider>;
 }
 
 export default App;
