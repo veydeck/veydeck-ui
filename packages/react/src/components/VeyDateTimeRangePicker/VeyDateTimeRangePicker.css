@@ -1,8 +1,13 @@
 .vl-date-time-range-picker {
-  width: 100%;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .range-trigger {
+  box-sizing: border-box;
+  min-width: 0;
   display: flex;
   align-items: center;
   width: 100%;
