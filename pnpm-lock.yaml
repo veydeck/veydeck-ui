@@ -82,6 +82,8 @@ importers:
 
   packages/icons: {}
 
+  packages/locale: {}
+
   packages/react:
     dependencies:
       "@veydeck/icons":

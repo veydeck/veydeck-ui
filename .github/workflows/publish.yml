@@ -13,6 +13,7 @@ on:
         options:
           - "@veydeck/tokens"
           - "@veydeck/icons"
+          - "@veydeck/locale"
           - "@veydeck/suite-sdk"
           - "@veydeck/vue"
           - "@veydeck/react"
@@ -45,6 +46,7 @@ jobs:
           case "$RELEASE_PACKAGE" in
             '@veydeck/tokens') TAG_PREFIX='tokens-' ;;
             '@veydeck/icons') TAG_PREFIX='icons-' ;;
+            '@veydeck/locale') TAG_PREFIX='locale-' ;;
             '@veydeck/suite-sdk') TAG_PREFIX='suite-sdk-' ;;
             '@veydeck/vue') TAG_PREFIX='vue-' ;;
             '@veydeck/react') TAG_PREFIX='react-' ;;
@@ -104,6 +106,7 @@ jobs:
             const paths = {
               '@veydeck/tokens': 'packages/tokens/package.json',
               '@veydeck/icons': 'packages/icons/package.json',
+              '@veydeck/locale': 'packages/locale/package.json',
               '@veydeck/suite-sdk': 'packages/suite-sdk/package.json',
               '@veydeck/vue': 'packages/vue/package.json',
               '@veydeck/react': 'packages/react/package.json'
