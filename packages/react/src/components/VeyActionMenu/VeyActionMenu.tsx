@@ -22,6 +22,8 @@ export interface VeyAction {
 export interface VeyActionMenuProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 操作列表 */
   actions: VeyAction[];
+  /** 分裂按钮的主操作。 */
+  primaryAction?: Pick<VeyAction, "label" | "handler">;
   /** 按钮文案 */
   label?: string;
   /** 是否禁用菜单入口 */
@@ -34,6 +36,7 @@ export interface VeyActionMenuProps extends React.HTMLAttributes<HTMLDivElement>
 
 export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   actions,
+  primaryAction,
   label,
   disabled = false,
   defaultIcon = "settings",
@@ -50,25 +53,52 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerGlassRef = useGlass<HTMLButtonElement>(glass, "control");
-  const dropdownGlassRef = useGlass<HTMLDivElement>(glass, "control");
+  const focusOnOpen = useRef(false);
+  const triggerGlassRef = useGlass<HTMLButtonElement>(
+    glass,
+    "control",
+    !primaryAction,
+  );
+  const dropdownGlassRef = useGlass<HTMLDivElement>(
+    primaryAction ? false : glass,
+    "control",
+  );
+  const split = !!primaryAction;
 
   const updateDropdownPosition = useCallback(() => {
     if (!menuRef.current || !dropdownRef.current || !showMenu) return;
     const position = computeFloatingPosition({
       anchor: menuRef.current,
       floating: dropdownRef.current,
+      align: split ? "end" : "start",
+      gap: split ? 6 : 4,
     });
     setDropdownPlacement(position.placement);
     setDropdownStyle(position.style);
     setDropdownPositioned(true);
-  }, [showMenu]);
+  }, [showMenu, split]);
 
   useEffect(() => {
     if (showMenu) {
       updateDropdownPosition();
     }
   }, [showMenu, updateDropdownPosition]);
+
+  useEffect(() => {
+    if (disabled) {
+      setShowMenu(false);
+      setDropdownPositioned(false);
+    }
+  }, [disabled]);
+
+  useEffect(() => {
+    if (showMenu && dropdownPositioned && focusOnOpen.current) {
+      focusOnOpen.current = false;
+      dropdownRef.current
+        ?.querySelector<HTMLButtonElement>(".vl-dropdown-item:not(:disabled)")
+        ?.focus();
+    }
+  }, [showMenu, dropdownPositioned]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -112,11 +142,14 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
       setDropdownPositioned(false);
       return;
     }
-    setDropdownPositioned(false);
-    setShowMenu(true);
-    document.dispatchEvent(
-      new CustomEvent(ACTION_MENU_OPEN_EVENT, { detail: menuRef.current }),
-    );
+    openMenu(split);
+  };
+
+  /** 恢复到下拉入口。 */
+  const restoreTriggerFocus = () => {
+    menuRef.current
+      ?.querySelector<HTMLButtonElement>(".vl-action-trigger")
+      ?.focus();
   };
 
   const handleActionClick = (
@@ -125,6 +158,7 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   ) => {
     event.stopPropagation();
     if (action.disabled) return;
+    if (split) restoreTriggerFocus();
     action.handler();
     setShowMenu(false);
     setDropdownPositioned(false);
@@ -137,20 +171,27 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
     ];
     items[(index + items.length) % items.length]?.focus();
   };
-  const handleTriggerKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-  ) => {
-    if (!["Enter", " ", "ArrowDown"].includes(event.key)) return;
-    event.preventDefault();
+  /** 打开菜单，由定位完成后的副作用设置焦点。 */
+  const openMenu = (focusFirst: boolean) => {
+    focusOnOpen.current = focusFirst;
     setDropdownPositioned(false);
     setShowMenu(true);
     document.dispatchEvent(
       new CustomEvent(ACTION_MENU_OPEN_EVENT, { detail: menuRef.current }),
     );
-    requestAnimationFrame(() => {
-      updateDropdownPosition();
-      focusItem(0);
-    });
+  };
+  const handleTriggerKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+  ) => {
+    if (event.key === "Escape" && showMenu) {
+      event.preventDefault();
+      setShowMenu(false);
+      setDropdownPositioned(false);
+      return;
+    }
+    if (!["Enter", " ", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    openMenu(true);
   };
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const items = [
@@ -165,36 +206,53 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       focusItem(event.key === "Home" ? 0 : items.length - 1);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
+    } else if (event.key === "Escape" || (split && event.key === "Tab")) {
+      if (event.key === "Escape") event.preventDefault();
       setShowMenu(false);
       setDropdownPositioned(false);
-      menuRef.current
-        ?.querySelector<HTMLButtonElement>(".vl-action-btn")
-        ?.focus();
+      restoreTriggerFocus();
     }
   };
 
   return (
     <div
-      className={`vl-action-menu ${className}`.trim()}
+      className={`vl-action-menu ${split ? "vl-split-button" : ""} ${className}`.trim()}
       ref={menuRef}
+      role={split ? "group" : undefined}
+      aria-label={primaryAction?.label}
       {...rest}
     >
+      {primaryAction && (
+        <button
+          type="button"
+          className="vl-action-btn vl-split-primary"
+          disabled={disabled}
+          onClick={primaryAction.handler}
+        >
+          {primaryAction.label}
+        </button>
+      )}
       <button
         ref={triggerGlassRef}
         type="button"
-        className="vl-action-btn"
+        className="vl-action-btn vl-action-trigger"
         disabled={disabled}
         onClick={toggleMenu}
         onKeyDown={handleTriggerKeyDown}
         aria-haspopup="menu"
         aria-expanded={showMenu}
+        aria-label={split ? (label ?? messages.controls.actionMenu) : undefined}
       >
-        <VeyIcon className="vl-action-btn-icon" name="settings" size={16} />
-        <span className="vl-action-btn-text">
-          {label ?? messages.controls.actionMenu}
-        </span>
+        {split ? (
+          <VeyIcon name="chevron-down" size={14} />
+        ) : (
+          <>
+            <VeyIcon className="vl-action-btn-icon" name="settings" size={16} />
+            <span className="vl-action-btn-text">
+              {label ?? messages.controls.actionMenu}
+            </span>
+          </>
+        )}
       </button>
 
       {showMenu &&
@@ -204,7 +262,7 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
               dropdownRef.current = node;
               dropdownGlassRef(node);
             }}
-            className={`vl-dropdown ${dropdownPositioned ? "is-positioned" : ""}`.trim()}
+            className={`vl-dropdown ${dropdownPositioned ? "is-positioned" : ""} ${split ? "vl-split-dropdown" : ""}`.trim()}
             role="menu"
             style={dropdownStyle}
             data-placement={dropdownPlacement}
@@ -222,11 +280,13 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
                   role="menuitem"
                   onClick={(e) => handleActionClick(action, e)}
                 >
-                  <VeyIcon
-                    className="vl-dropdown-icon"
-                    name={action.icon || defaultIcon}
-                    size={16}
-                  />
+                  {(action.icon || defaultIcon) && (
+                    <VeyIcon
+                      className="vl-dropdown-icon"
+                      name={action.icon || defaultIcon}
+                      size={16}
+                    />
+                  )}
                   <span className="vl-dropdown-label">{action.label}</span>
                 </button>
               );

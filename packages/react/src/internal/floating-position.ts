@@ -8,6 +8,7 @@ interface FloatingPositionOptions {
   margin?: number;
   maxHeight?: number;
   matchWidth?: boolean;
+  align?: "start" | "end";
 }
 
 export function computeFloatingPosition({
@@ -18,6 +19,7 @@ export function computeFloatingPosition({
   margin = 8,
   maxHeight = 260,
   matchWidth = false,
+  align = "start",
 }: FloatingPositionOptions): {
   placement: FloatingPlacement;
   style: React.CSSProperties;
@@ -39,11 +41,14 @@ export function computeFloatingPosition({
   const availableHeight = placement === "bottom" ? below : above;
   const availableWidth = Math.max(0, viewportWidth - margin * 2);
   const width = Math.min(
-    Math.max(floating.scrollWidth, matchWidth ? rect.width : 0),
+    Math.max(
+      align === "end" ? floating.offsetWidth : floating.scrollWidth,
+      matchWidth ? rect.width : 0,
+    ),
     availableWidth,
   );
   const left = Math.min(
-    Math.max(rect.left, margin),
+    Math.max(align === "end" ? rect.right - width : rect.left, margin),
     Math.max(margin, viewportWidth - margin - width),
   );
 

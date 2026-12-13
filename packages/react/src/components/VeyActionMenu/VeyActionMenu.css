@@ -73,7 +73,9 @@
   font-size: var(--vdl-font-body-sm);
   font-family: var(--vdl-font-family);
   color: var(--vdl-text-secondary);
-  transition: all 0.2s;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
   border-radius: var(--vdl-radius-sm);
 }
 
@@ -101,4 +103,54 @@
 }
 .vl-dropdown-item.app-btn-delete {
   color: var(--vdl-danger);
+}
+
+.vl-action-menu.vl-split-button {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.vl-split-button .vl-action-btn {
+  box-sizing: border-box;
+  background: var(--vdl-primary);
+  border-color: var(--vdl-primary);
+  color: var(--vdl-text-inverse);
+  border-radius: var(--vdl-radius-md);
+  white-space: nowrap;
+}
+
+.vl-split-button .vl-split-primary {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.vl-split-button .vl-action-trigger {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  border-inline-start-color: color-mix(in srgb, currentColor 38%, transparent);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.vl-split-button .vl-action-btn:not(:disabled):hover {
+  background: var(--vdl-primary-hover);
+}
+
+.vl-split-button .vl-action-btn:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.vl-split-dropdown {
+  --vl-glass-tint: var(--vdl-bg-panel);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  border-color: var(--vdl-border-default);
+}
+
+.vl-split-dropdown .vl-dropdown-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

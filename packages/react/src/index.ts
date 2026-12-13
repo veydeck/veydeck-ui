@@ -96,6 +96,8 @@ export type {
 } from "./components/VeySelect/VeySelect";
 
 export { VeyActionMenu } from "./components/VeyActionMenu/VeyActionMenu";
+export { VeySplitButton } from "./components/VeySplitButton/VeySplitButton";
+export type { VeySplitButtonProps } from "./components/VeySplitButton/VeySplitButton";
 export type {
   VeyActionMenuProps,
   VeyAction,

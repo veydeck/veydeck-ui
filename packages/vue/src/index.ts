@@ -17,6 +17,7 @@ import VeyFormItem from "./components/VeyFormItem.vue";
 import VeyTabs from "./components/VeyTabs.vue";
 import VeyMenu from "./components/VeyMenu.vue";
 import VeyActionMenu from "./components/VeyActionMenu.vue";
+import VeySplitButton from "./components/VeySplitButton.vue";
 import VeyDialog from "./components/VeyDialog.vue";
 import VeyDrawer from "./components/VeyDrawer.vue";
 import VeyModal from "./components/VeyModal.vue";
@@ -28,6 +29,7 @@ import VeyDateTimeRangePicker from "./components/VeyDateTimeRangePicker.vue";
 import VeyGlassSurface from "./components/VeyGlassSurface.vue";
 
 export type { ToastItem } from "./components/VeyToast.vue";
+export type { VeyAction } from "./components/VeyActionMenu.vue";
 export type { VeyTableColumn, VeyTableRowKey } from "./components/VeyTable.vue";
 export type { DateTimeRangeValue } from "./components/VeyDateTimeRangePicker.vue";
 
@@ -51,6 +53,7 @@ export {
   VeyTabs,
   VeyMenu,
   VeyActionMenu,
+  VeySplitButton,
   VeyDialog,
   VeyDrawer,
   VeyModal,

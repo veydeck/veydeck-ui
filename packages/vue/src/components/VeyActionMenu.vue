@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useVeyLocale } from "../locale";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 /**
  * @file VeyActionMenu.vue
@@ -14,7 +14,7 @@ import VeyTooltip from "./VeyTooltip.vue";
 import VeyIcon from "./VeyIcon.vue";
 import { computeFloatingPosition } from "../internal/floating-position";
 
-interface Action {
+export interface VeyAction {
   label: string;
   className?: string;
   icon?: string;
@@ -30,7 +30,9 @@ const props = withDefaults(
   defineProps<{
     glass?: VeyGlassValue;
     /** 操作列表 */
-    actions: Action[];
+    actions: VeyAction[];
+    /** 分裂按钮的主操作。 */
+    primaryAction?: Pick<VeyAction, "label" | "handler">;
     /** 按钮文案 */
     label?: string;
     /** 是否禁用菜单入口 */
@@ -58,6 +60,8 @@ const updateDropdownPosition = () => {
   const position = computeFloatingPosition({
     anchor: menuRef.value,
     floating: dropdownRef.value,
+    align: props.primaryAction ? "end" : "start",
+    gap: props.primaryAction ? 6 : 4,
   });
   dropdownPlacement.value = position.placement;
   dropdownStyle.value = position.style;
@@ -68,6 +72,12 @@ const closeMenu = () => {
   showMenu.value = false;
   dropdownPositioned.value = false;
 };
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) closeMenu();
+  },
+);
 
 const openMenu = (focusFirst = false) => {
   dropdownPositioned.value = false;
@@ -75,20 +85,31 @@ const openMenu = (focusFirst = false) => {
   document.dispatchEvent(
     new CustomEvent(ACTION_MENU_OPEN_EVENT, { detail: menuRef.value }),
   );
-  nextTick(() => {
+  nextTick(async () => {
     updateDropdownPosition();
-    if (focusFirst) focusItem(0);
+    if (focusFirst) {
+      await nextTick();
+      if (showMenu.value) focusItem(0);
+    }
   });
 };
 
 const toggleMenu = () => {
   if (props.disabled) return;
   if (showMenu.value) closeMenu();
-  else openMenu();
+  else openMenu(!!props.primaryAction);
 };
 
-const handleActionClick = (action: Action) => {
+/** 关闭菜单并恢复到下拉入口。 */
+const restoreTriggerFocus = () => {
+  menuRef.value
+    ?.querySelector<HTMLButtonElement>(".vl-action-trigger")
+    ?.focus();
+};
+
+const handleActionClick = (action: VeyAction) => {
   if (action.disabled) return;
+  if (props.primaryAction) restoreTriggerFocus();
   action.handler();
   closeMenu();
 };
@@ -101,6 +122,11 @@ const focusItem = (index: number) => {
   items[(index + items.length) % items.length]?.focus();
 };
 const handleTriggerKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape" && showMenu.value) {
+    event.preventDefault();
+    closeMenu();
+    return;
+  }
   if (!["Enter", " ", "ArrowDown"].includes(event.key)) return;
   event.preventDefault();
   openMenu(true);
@@ -118,10 +144,13 @@ const handleMenuKeydown = (event: KeyboardEvent) => {
   } else if (event.key === "Home" || event.key === "End") {
     event.preventDefault();
     focusItem(event.key === "Home" ? 0 : items.length - 1);
-  } else if (event.key === "Escape") {
-    event.preventDefault();
+  } else if (
+    event.key === "Escape" ||
+    (props.primaryAction && event.key === "Tab")
+  ) {
+    if (event.key === "Escape") event.preventDefault();
     closeMenu();
-    menuRef.value?.querySelector<HTMLButtonElement>(".vl-action-btn")?.focus();
+    restoreTriggerFocus();
   }
 };
 
@@ -155,25 +184,49 @@ onBeforeUnmount(() => {
   window.removeEventListener("resize", updateDropdownPosition);
   window.removeEventListener("scroll", updateDropdownPosition, true);
 });
-const vGlass = useGlass(() => props.glass, "control");
+const vGlass = useGlass(
+  () => (props.primaryAction ? false : props.glass),
+  "control",
+);
 </script>
 
 <template>
-  <div class="vl-action-menu" ref="menuRef">
+  <div
+    class="vl-action-menu"
+    :class="{ 'vl-split-button': primaryAction }"
+    :role="primaryAction ? 'group' : undefined"
+    :aria-label="primaryAction?.label"
+    ref="menuRef"
+  >
+    <button
+      v-if="primaryAction"
+      type="button"
+      class="vl-action-btn vl-split-primary"
+      :disabled="disabled"
+      @click="primaryAction.handler"
+    >
+      {{ primaryAction.label }}
+    </button>
     <button
       type="button"
-      v-glass
-      class="vl-action-btn"
+      v-glass="!primaryAction"
+      class="vl-action-btn vl-action-trigger"
       :disabled="disabled"
       aria-haspopup="menu"
       :aria-expanded="showMenu"
+      :aria-label="
+        primaryAction ? (label ?? messages.controls.actionMenu) : undefined
+      "
       @click.stop="toggleMenu"
       @keydown="handleTriggerKeydown"
     >
-      <VeyIcon class="vl-action-btn-icon" name="settings" :size="16" />
-      <span class="vl-action-btn-text">{{
-        label ?? messages.controls.actionMenu
-      }}</span>
+      <VeyIcon v-if="primaryAction" name="chevron-down" :size="14" />
+      <template v-else>
+        <VeyIcon class="vl-action-btn-icon" name="settings" :size="16" />
+        <span class="vl-action-btn-text">{{
+          label ?? messages.controls.actionMenu
+        }}</span>
+      </template>
     </button>
     <teleport to="body">
       <transition name="vl-fade">
@@ -182,7 +235,10 @@ const vGlass = useGlass(() => props.glass, "control");
           ref="dropdownRef"
           v-glass
           class="vl-dropdown"
-          :class="{ 'is-positioned': dropdownPositioned }"
+          :class="{
+            'is-positioned': dropdownPositioned,
+            'vl-split-dropdown': primaryAction,
+          }"
           role="menu"
           :style="dropdownStyle"
           :data-placement="dropdownPlacement"
@@ -205,6 +261,7 @@ const vGlass = useGlass(() => props.glass, "control");
                 @click="handleActionClick(action)"
               >
                 <VeyIcon
+                  v-if="action.icon || defaultIcon"
                   class="vl-dropdown-icon"
                   :name="action.icon || defaultIcon"
                   :size="16"
@@ -295,7 +352,9 @@ const vGlass = useGlass(() => props.glass, "control");
   font-size: var(--vdl-font-body-sm);
   font-family: var(--vdl-font-family);
   color: var(--vdl-text-secondary);
-  transition: all 0.2s;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
   border-radius: var(--vdl-radius-sm);
 }
 
@@ -336,5 +395,60 @@ const vGlass = useGlass(() => props.glass, "control");
 .vl-fade-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+.vl-action-menu.vl-split-button {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.vl-split-button .vl-action-btn {
+  box-sizing: border-box;
+  background: var(--vdl-primary);
+  border-color: var(--vdl-primary);
+  color: var(--vdl-text-inverse);
+  border-radius: var(--vdl-radius-md);
+  white-space: nowrap;
+}
+
+.vl-split-button .vl-split-primary {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.vl-split-button .vl-action-trigger {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  border-inline-start-color: color-mix(in srgb, currentColor 38%, transparent);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.vl-split-button .vl-action-btn:not(:disabled):hover {
+  background: var(--vdl-primary-hover);
+}
+
+.vl-split-button .vl-action-btn:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.vl-split-dropdown {
+  --vl-glass-tint: var(--vdl-bg-panel);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  border-color: var(--vdl-border-default);
+}
+
+.vl-split-dropdown .vl-dropdown-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vl-split-dropdown.vl-fade-enter-from,
+.vl-split-dropdown.vl-fade-leave-to {
+  transform: none;
 }
 </style>
