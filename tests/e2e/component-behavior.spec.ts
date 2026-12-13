@@ -1,9 +1,6 @@
+import { apps } from "./site";
 import { expect, test, type Page } from "@playwright/test";
 
-const apps = [
-  { name: "vue", url: "http://127.0.0.1:4173" },
-  { name: "react", url: "http://127.0.0.1:4174" },
-] as const;
 async function openApp(page: Page, url: string) {
   await page.goto(url);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -11,6 +8,28 @@ async function openApp(page: Page, url: string) {
 
 for (const app of apps)
   test.describe(app.name, () => {
+    test("页头提供主题图标和 GitHub 仓库链接", async ({ page }) => {
+      await openApp(page, app.url);
+      const header = page.locator(".playground-header");
+      await expect(header.locator('[data-ui="qa-locale-switch"]')).toHaveCount(
+        0,
+      );
+      const repo = header.getByRole("link", { name: "Veydeck UI GitHub 仓库" });
+      await expect(repo).toHaveAttribute(
+        "href",
+        "https://github.com/veydeck/veydeck-ui",
+      );
+      await expect(repo.locator("svg")).toBeVisible();
+      const theme = header.getByRole("button");
+      await expect(theme).toHaveAccessibleName("切换到深色主题");
+      await expect(theme.locator("svg")).toBeVisible();
+      await theme.press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expect(theme).toHaveAccessibleName("切换到浅色主题");
+      await theme.click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    });
+
     test("组件锚点目录支持定位与滚动高亮", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await openApp(page, app.url);
@@ -38,6 +57,52 @@ for (const app of apps)
           return box?.y;
         })
         .toBe(initialHeaderY);
+    });
+
+    test("目录、示例标题和链接定位一一对应", async ({ page }) => {
+      await openApp(page, app.url);
+      await page.evaluate(() => document.fonts.ready);
+      const links = page.locator(".component-anchor-nav a");
+      const sections = page.locator("main > section");
+      await expect(sections).toHaveCount(await links.count());
+      for (const link of await links.all()) {
+        const hash = (await link.getAttribute("href"))!;
+        const section = page.locator(hash);
+        await link.click();
+        await expect(link).toHaveAttribute("aria-current", "location");
+        await expect(section).toHaveAccessibleName(
+          (await link.innerText()).replace(/\s+/g, " "),
+        );
+        await expect(
+          section.getByRole("heading", { level: 2 }),
+        ).toBeInViewport();
+        await expect(section).toHaveAttribute("data-current", "");
+        expect(
+          await section.evaluate((el) =>
+            Math.abs(
+              el.getBoundingClientRect().top -
+                el.parentElement!.getBoundingClientRect().top,
+            ),
+          ),
+        ).toBeLessThan(2);
+      }
+    });
+
+    test("直接打开 ActionMenu 并通过历史记录返回", async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await openApp(page, app.url + "#component-action-menu");
+      await page.evaluate(() => document.fonts.ready);
+      const selected = page.getByRole("link", { name: "ActionMenu 操作菜单" });
+      const action = page.locator(
+        '#component-action-menu [data-ui="qa-action-menu"]',
+      );
+      await expect(selected).toBeInViewport({ ratio: 0.95 });
+      await expect(action).toBeInViewport();
+      await page.getByRole("link", { name: "Table 表格", exact: true }).click();
+      await expect(page).toHaveURL(/#component-table$/);
+      await page.goBack();
+      await expect(selected).toHaveAttribute("aria-current", "location");
+      await expect(action).toBeInViewport();
     });
 
     test("浮层跟随视口并支持键盘", async ({ page }) => {
@@ -168,19 +233,25 @@ for (const app of apps)
       );
     });
 
-    test("320px 视口不产生页面级横向溢出", async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 568 });
+    test("桌面窗口变宽时目录保持固定，示例区填满剩余宽度", async ({ page }) => {
       await openApp(page, app.url);
-      for (const theme of ["light", "dark"]) {
-        await page.evaluate(
-          (value) => document.documentElement.setAttribute("data-theme", value),
-          theme,
-        );
-        const width = await page.evaluate(() => ({
-          viewport: document.documentElement.clientWidth,
-          page: document.documentElement.scrollWidth,
-        }));
-        expect(width.page).toBeLessThanOrEqual(width.viewport);
+      const header = page.locator(".playground-header");
+      const sidebar = page.locator(".component-anchor-sidebar");
+      const content = page.locator(".playground-content");
+      const example = page.locator('#component-button > [data-slot="example"]');
+      await expect(example).toBeVisible();
+      for (const width of [1280, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        const nav = (await sidebar.boundingBox())!;
+        const pane = (await content.boundingBox())!;
+        const demo = (await example.boundingBox())!;
+        expect(await header.boundingBox()).toMatchObject({ x: 0, width });
+        expect(nav.x).toBe(0);
+        expect(nav.width).toBe(264);
+        expect(pane.x).toBe(nav.width);
+        expect(pane.x + pane.width).toBe(width);
+        expect(pane.y + pane.height).toBe(900);
+        expect(demo.width).toBeGreaterThanOrEqual(pane.width - 84);
       }
     });
   });

@@ -1,9 +1,7 @@
+import { apps } from "./site";
 import { expect, test } from "@playwright/test";
 
-for (const app of [
-  { name: "vue", url: "http://127.0.0.1:4173" },
-  { name: "react", url: "http://127.0.0.1:4174" },
-]) {
+for (const app of apps) {
   test(`${app.name} 时间范围按钮随内容收缩并适配容器`, async ({
     page,
   }, testInfo) => {
@@ -11,7 +9,7 @@ for (const app of [
     await page.evaluate(() => document.fonts.ready);
     const picker = page.locator('[data-ui="qa-date-time-range"]');
     const trigger = picker.locator(".range-trigger");
-    const container = page.locator("#component-date-time-range-picker");
+    const container = page.locator('[data-ui="qa-range-container"]');
     await picker.scrollIntoViewIfNeeded();
 
     // 使用实际文字尺寸验证留白，避免依赖具体日期和系统字体。
@@ -63,7 +61,7 @@ for (const app of [
     await expect(page.locator(".range-panel")).toBeHidden();
   });
   test(`${app.name} 已打开的时间范围弹层随语言切换`, async ({ page }) => {
-    await page.setViewportSize({ width: 420, height: 800 });
+    await page.setViewportSize({ width: 1440, height: 800 });
     await page.goto(app.url);
     const trigger = page.locator(
       '[data-ui="qa-date-time-range"] .range-trigger',
@@ -77,9 +75,11 @@ for (const app of [
     const chosenDate = await activeDate.getAttribute("data-date");
     await activeDate.focus();
 
-    const localeSwitch = page.locator('header [data-ui="qa-locale-switch"]');
+    const localeSwitch = page.locator(
+      '#component-date-time-range-picker [data-ui="qa-locale-switch"]',
+    );
     await localeSwitch.dispatchEvent("click");
-    await expect(pagination).toHaveAccessibleName("Pagination");
+    await expect(pagination).toHaveAccessibleName("分页");
     await expect(panel.locator(".week-grid span").first()).toHaveText("Sun");
     await expect(
       panel.getByRole("button", { name: "Previous month" }),
@@ -102,6 +102,7 @@ for (const app of [
     await expect(trigger).toContainText("05/20/2025");
 
     await localeSwitch.click();
+    await expect(trigger).not.toContainText("05/20/2025");
     await expect(pagination).toHaveAccessibleName("分页");
   });
 }

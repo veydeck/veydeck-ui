@@ -1,7 +1,8 @@
+import { site } from "./site";
 import { expect, test, type Page } from "@playwright/test";
 
 async function openLab(page: Page) {
-  await page.goto("http://127.0.0.1:4174/?glass");
+  await page.goto(site + "react/?glass");
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator('[data-ui="glass-button"]')).toHaveAttribute(
@@ -86,7 +87,7 @@ test("React glass: reduced transparency uses the solid accessible fallback", asy
           : nativeMatchMedia(query),
     });
   });
-  await page.goto("http://127.0.0.1:4174/?glass");
+  await page.goto(site + "react/?glass");
   const button = page.locator('[data-ui="glass-button"]');
   await expect(button).toHaveAttribute("data-glass-mode", "solid");
   await expect(page.locator("[data-veydeck-glass-filter]")).toHaveCount(0);

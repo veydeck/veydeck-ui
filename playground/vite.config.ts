@@ -1,10 +1,3 @@
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
+import { siteConfig } from "../playground-shared/vite.config";
 
-export default defineConfig({
-  plugins: [vue()],
-  server: {
-    port: 5173,
-  },
-  base: "/veydeck-ui/vue/",
-});
+export default siteConfig("vue");

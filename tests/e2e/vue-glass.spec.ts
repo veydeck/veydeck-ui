@@ -1,9 +1,10 @@
+import { site } from "./site";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import os from "node:os";
 
 async function openLab(page: Page) {
-  await page.goto("http://127.0.0.1:4173/?glass");
+  await page.goto(site + "vue/?glass");
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator('[data-ui="glass-button"]')).toHaveAttribute(
@@ -77,7 +78,7 @@ test("Vue glass: shared tokens drive CSS and SVG, including scoped Teleport over
 test("Vue glass: shared tokens work without a Provider and restore invalid values", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto(site + "vue/");
   const button = page.locator(".vl-button--secondary").first();
   await expect(button).toHaveAttribute("data-glass-mode", /refraction|blur/);
   await page.evaluate(() =>
@@ -99,7 +100,7 @@ test("Vue glass: shared tokens work without a Provider and restore invalid value
 test("Vue glass: root material preference refreshes without another interaction", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto(site + "vue/");
   const button = page.locator(".vl-button--secondary").first();
   await expect(button).toHaveAttribute("data-glass-mode", /refraction|blur/);
 
@@ -313,7 +314,7 @@ test("Vue glass: reduced transparency disables refraction", async ({
   await cdp.detach();
 });
 
-test("Vue glass: theme screenshots, narrow layout, accessible fallback", async ({
+test("Vue glass: theme screenshots, dialog theme, accessible fallback", async ({
   page,
 }, info) => {
   await openLab(page);
@@ -336,10 +337,6 @@ test("Vue glass: theme screenshots, narrow layout, accessible fallback", async (
       contentType: "image/png",
     });
   }
-  await page.setViewportSize({ width: 320, height: 740 });
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(320);
   await page.getByRole("button", { name: "打开详情" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -348,7 +345,7 @@ test("Vue glass: theme screenshots, narrow layout, accessible fallback", async (
     "data-theme",
     "dark",
   );
-  await info.attach("narrow-dialog", {
+  await info.attach("dialog", {
     body: await page.screenshot(),
     contentType: "image/png",
   });

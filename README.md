@@ -15,11 +15,12 @@
 
 辅助项目：
 
-| 目录                | 说明                   |
-| ------------------- | ---------------------- |
-| `playground/`       | Vue 组件预览。         |
-| `playground-react/` | React 组件预览。       |
-| `scripts/`          | 包检查和发布辅助脚本。 |
+| 目录                 | 说明                             |
+| -------------------- | -------------------------------- |
+| `playground/`        | Vue 组件预览。                   |
+| `playground-react/`  | React 组件预览。                 |
+| `playground-shared/` | 站点入口、导航、样式与构建配置。 |
+| `scripts/`           | 包检查和发布辅助脚本。           |
 
 ## 开发命令
 
@@ -27,13 +28,22 @@
 pnpm install
 pnpm build
 pnpm dev
-pnpm dev:react
 pnpm check
-pnpm build
 pnpm test:e2e
 ```
 
 Playground 使用工作区包的 `dist` 构建产物，首次启动前以及修改组件库源码后需执行 `pnpm build`。
+
+## 组件展示站点
+
+运行 `pnpm dev` 后访问 [本地站点](http://localhost:5173/veydeck-ui/)，默认进入 Vue。通过右上角的框架选择器切换到 React 时，站点会保留当前组件和明暗主题。左上角的版本号来自当前组件包，点击可查看该包的更新日志。
+
+```bash
+pnpm build:site
+pnpm preview:site
+```
+
+`pnpm build:site` 构建工作区包、检查两个 Playground 的类型，并将静态站点输出到仓库根目录的 `dist/`。部署时将整个目录的内容挂载到 `/veydeck-ui/`，保留 `vue/`、`react/`、`assets/` 和入口文件。两个框架使用独立的 HTML 入口，共享静态资源。静态服务器需支持目录下的 `index.html`，无需配置单页应用回退。
 
 ## 文档与测试
 

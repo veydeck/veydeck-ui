@@ -11,16 +11,9 @@ export default defineConfig({
     ["html", { outputFolder: "playwright-report", open: "never" }],
   ],
   use: { headless: true, browserName: "chromium", trace: "retain-on-failure" },
-  webServer: [
-    {
-      command: "pnpm -C playground dev --host 127.0.0.1 --port 4173",
-      port: 4173,
-      reuseExistingServer: true,
-    },
-    {
-      command: "pnpm -C playground-react dev --host 127.0.0.1 --port 4174",
-      port: 4174,
-      reuseExistingServer: true,
-    },
-  ],
+  webServer: {
+    command: "pnpm dev --host 127.0.0.1 --port 4173",
+    port: 4173,
+    reuseExistingServer: true,
+  },
 });

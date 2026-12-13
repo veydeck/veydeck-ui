@@ -31,38 +31,44 @@ import {
   type VeyLocalePack,
 } from "@veydeck/react";
 import type { ToastItem, DateTimeRangeValue } from "@veydeck/react";
-import "./App.css";
+import {
+  components,
+  observeCatalog,
+  type ComponentId,
+} from "../../playground-shared/catalog";
+import { version } from "../../packages/react/package.json";
+import {
+  applyTheme,
+  initialTheme,
+  frameworks,
+  switchFramework,
+} from "../../playground-shared/site";
+import "../../playground-shared/catalog.css";
 
-const componentAnchors = [
-  ["button", "Button", "按钮"],
-  ["input", "Input", "输入框"],
-  ["switch", "Switch", "开关"],
-  ["tag", "Tag", "标签"],
-  ["icon", "Icon", "图标"],
-  ["card", "Card", "卡片"],
-  ["checkbox", "Checkbox", "复选框"],
-  ["alert", "Alert", "警告横幅"],
-  ["empty", "Empty", "空状态"],
-  ["loading", "Loading", "加载状态"],
-  ["breadcrumb", "Breadcrumb", "面包屑"],
-  ["tooltip", "Tooltip", "文字提示"],
-  ["toast", "Toast", "通知"],
-  ["tabs", "Tabs", "标签页"],
-  ["action-menu", "ActionMenu", "操作菜单"],
-  ["menu", "Menu", "菜单"],
-  ["descriptions", "Descriptions", "描述列表"],
-  ["form-item", "FormItem", "表单项"],
-  ["dialog", "Dialog", "对话框"],
-  ["drawer", "Drawer", "抽屉"],
-  ["modal", "Modal", "模态框"],
-  ["select", "Select", "选择器"],
-  ["pagination", "Pagination", "分页"],
-  ["date-time-range-picker", "DateTimeRangePicker", "时间范围"],
-  ["table", "Table", "表格"],
-].map(([id, name, label]) => ({ id, name, label }));
-
+function DemoSection({
+  slug,
+  children,
+}: {
+  slug: ComponentId;
+  children: React.ReactNode;
+}) {
+  const item = components.find((entry) => entry.id === slug)!;
+  return (
+    <section
+      id={`component-${slug}`}
+      aria-labelledby={`title-${slug}`}
+      className="component-demo"
+    >
+      <h2 id={`title-${slug}`}>
+        {item.name} <span>{item.label}</span>
+      </h2>
+      <p>{item.description}</p>
+      <div data-slot="example">{children}</div>
+    </section>
+  );
+}
 function App() {
-  const [activeAnchor, setActiveAnchor] = useState(componentAnchors[0].id);
+  const [activeAnchor, setActiveAnchor] = useState<string>(components[0].id);
   const [textVal, setTextVal] = useState("Hello Veydeck UI");
   const [switchVal, setSwitchVal] = useState(true);
   const [checkboxVal, setCheckboxVal] = useState(false);
@@ -131,7 +137,7 @@ function App() {
     endAt: new Date(2025, 4, 20, 10, 30).getTime(),
   });
 
-  const [locale, setLocale] = useState("zh-CN");
+  const [rangeLocale, setRangeLocale] = useState("zh-CN");
   const customLocale: VeyLocalePack = {
     locale: "en-GB",
     weekStartsOn: 1,
@@ -253,59 +259,61 @@ function App() {
   }
 
   // Theme switching logic
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState(initialTheme);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    applyTheme(theme);
   }, [theme]);
 
-  useEffect(() => {
-    const hash = window.location.hash.slice(1).replace("component-", "");
-    if (componentAnchors.some((item) => item.id === hash))
-      setActiveAnchor(hash);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          )[0];
-        const id = visible?.target.id.replace("component-", "");
-        if (!id) return;
-        setActiveAnchor(id);
-        window.history.replaceState(null, "", `#component-${id}`);
-      },
-      { rootMargin: "0px 0px -70% 0px", threshold: 0 },
-    );
-    componentAnchors.forEach((item) => {
-      const target = document.getElementById(`component-${item.id}`);
-      if (target) observer.observe(target);
-    });
-    return () => observer.disconnect();
-  }, []);
-
+  useEffect(() => observeCatalog(setActiveAnchor), []);
   function toggleTheme() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   }
 
-  const content = (
-    <div className="playground-wrapper">
+  const themeLabel = theme === "dark" ? "切换到浅色主题" : "切换到深色主题";
+  return (
+    <div data-page="playground" className="playground-wrapper">
       <header className="playground-header">
-        <div>
-          <h2>Veydeck UI React Playground</h2>
-          <p>调试设计语言 tokens、自研图标及基础 UI 组件 (React 19)</p>
-        </div>
-        <div className="playground-header-actions">
-          <VeyButton
-            data-ui="qa-locale-switch"
-            onClick={() => setLocale(locale === "en-US" ? "zh-CN" : "en-US")}
+        <h1>
+          Veydeck UI
+          <a
+            className="package-version"
+            title="查看更新日志"
+            href="https://github.com/veydeck/veydeck-ui/blob/main/packages/react/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            {locale === "en-US" ? "简体中文" : "English"}
-          </VeyButton>
-          <VeyButton type="primary" onClick={toggleTheme}>
-            切换为 {theme === "dark" ? "明亮" : "暗黑"} 主题
-          </VeyButton>
+            v{version}
+          </a>
+        </h1>
+        <div className="playground-header-actions">
+          <div className="framework-switch">
+            <VeySelect
+              value="react"
+              options={frameworks}
+              ariaLabel="切换框架"
+              onChange={switchFramework}
+            />
+          </div>
+          <button
+            type="button"
+            className="header-icon"
+            aria-label={themeLabel}
+            title={themeLabel}
+            onClick={toggleTheme}
+          >
+            <VeyIcon name={theme === "dark" ? "sun" : "moon"} size={20} />
+          </button>
+          <a
+            className="header-icon"
+            href="https://github.com/veydeck/veydeck-ui"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Veydeck UI GitHub 仓库"
+            title="在 GitHub 上查看源码"
+          >
+            <VeyIcon name="github" size={21} />
+          </a>
         </div>
       </header>
 
@@ -314,14 +322,16 @@ function App() {
           className="component-anchor-sidebar"
           data-ui="component-anchor-menu"
         >
-          <div className="component-anchor-title">组件目录</div>
-          <nav className="component-anchor-nav">
-            {componentAnchors.map((item) => (
+          <div className="component-anchor-title">
+            组件目录 <span>{components.length}</span>
+          </div>
+          <nav aria-label="组件目录" className="component-anchor-nav">
+            {components.map((item) => (
               <a
                 key={item.id}
                 href={`#component-${item.id}`}
                 className={activeAnchor === item.id ? "active" : undefined}
-                onClick={() => setActiveAnchor(item.id)}
+                aria-current={activeAnchor === item.id ? "location" : undefined}
               >
                 <span>{item.name}</span>
                 <span>{item.label}</span>
@@ -331,12 +341,7 @@ function App() {
         </aside>
 
         <main className="playground-content">
-          {/* Buttons section */}
-          <section
-            id="component-button"
-            className="card component-anchor-target"
-          >
-            <h3>Buttons 按钮</h3>
+          <DemoSection slug="button">
             <div className="row">
               <VeyButton type="primary">主要按钮 (Primary)</VeyButton>
               <VeyButton type="secondary">次要按钮 (Secondary)</VeyButton>
@@ -379,14 +384,8 @@ function App() {
                 onClick={() => {}}
               />
             </div>
-          </section>
-
-          {/* Input section */}
-          <section
-            id="component-input"
-            className="card component-anchor-target"
-          >
-            <h3>Inputs 输入框</h3>
+          </DemoSection>
+          <DemoSection slug="input">
             <div
               className="row"
               style={{
@@ -427,14 +426,8 @@ function App() {
                 />
               </div>
             </div>
-          </section>
-
-          {/* Switch section */}
-          <section
-            id="component-switch"
-            className="card component-anchor-target"
-          >
-            <h3>Switches 开关</h3>
+          </DemoSection>
+          <DemoSection slug="switch">
             <div className="row">
               <VeySwitch
                 value={switchVal}
@@ -444,11 +437,8 @@ function App() {
               <VeySwitch value={false} disabled activeText="禁用未激活" />
               <VeySwitch value={true} disabled activeText="禁用激活" />
             </div>
-          </section>
-
-          {/* Tags section */}
-          <section id="component-tag" className="card component-anchor-target">
-            <h3>Tags 标签</h3>
+          </DemoSection>
+          <DemoSection slug="tag">
             <div className="row">
               <VeyTag type="default">默认标签</VeyTag>
               <VeyTag type="primary">主要标签</VeyTag>
@@ -457,11 +447,8 @@ function App() {
               <VeyTag type="danger">危险标签</VeyTag>
               <VeyTag type="info">信息标签</VeyTag>
             </div>
-          </section>
-
-          {/* Icons section */}
-          <section id="component-icon" className="card component-anchor-target">
-            <h3>Icons 矢量图标</h3>
+          </DemoSection>
+          <DemoSection slug="icon">
             <div className="row icons-grid">
               <div className="icon-item">
                 <VeyIcon name="desktop" size={24} />
@@ -496,11 +483,8 @@ function App() {
                 <span>running</span>
               </div>
             </div>
-          </section>
-
-          {/* Cards section */}
-          <section id="component-card" className="card component-anchor-target">
-            <h3>Cards 卡片</h3>
+          </DemoSection>
+          <DemoSection slug="card">
             <div className="row" style={{ alignItems: "stretch" }}>
               <VeyCard
                 style={{ width: "280px" }}
@@ -524,14 +508,8 @@ function App() {
                 <div>纯扁平无阴影样式的卡片容器。</div>
               </VeyCard>
             </div>
-          </section>
-
-          {/* Checkbox section */}
-          <section
-            id="component-checkbox"
-            className="card component-anchor-target"
-          >
-            <h3>Checkboxes 复选框</h3>
+          </DemoSection>
+          <DemoSection slug="checkbox">
             <div className="row">
               <VeyCheckbox checked={checkboxVal} onChange={setCheckboxVal}>
                 默认复选框 (值: {String(checkboxVal)})
@@ -543,14 +521,8 @@ function App() {
                 禁用未勾选
               </VeyCheckbox>
             </div>
-          </section>
-
-          {/* Alert section */}
-          <section
-            id="component-alert"
-            className="card component-anchor-target"
-          >
-            <h3>Alerts 警告横幅</h3>
+          </DemoSection>
+          <DemoSection slug="alert">
             <div
               className="row"
               style={{
@@ -586,45 +558,43 @@ function App() {
                 closable
               />
             </div>
-          </section>
-
-          {/* Loading and Empty section */}
-          <section className="card">
-            <h3>Loading & Empty 加载与空状态</h3>
-            <div
-              className="row"
-              style={{ justifyContent: "space-around", width: "100%" }}
-            >
-              <div id="component-empty" className="component-anchor-target">
-                <VeyCard style={{ width: "320px" }} header="空状态示例">
-                  <VeyEmpty
-                    description="自定义暂无数据文案"
-                    extra={
-                      <VeyButton type="primary" size="small">
-                        重新加载
-                      </VeyButton>
-                    }
-                  />
-                </VeyCard>
-              </div>
-
-              <div id="component-loading" className="component-anchor-target">
-                <VeyCard style={{ width: "320px" }} header="加载中遮罩">
-                  <VeyLoading loading={loadingVal} text="正在拼命加载中...">
-                    <div style={{ padding: "40px 20px", textAlign: "center" }}>
-                      <p>点击下方按钮体验局部 Loading 遮罩</p>
-                      <VeyButton
-                        type="primary"
-                        size="small"
-                        onClick={triggerLoading}
-                      >
-                        触发 2 秒 Loading
-                      </VeyButton>
-                    </div>
-                  </VeyLoading>
-                </VeyCard>
-              </div>
-
+          </DemoSection>
+          <DemoSection slug="empty">
+            <VeyEmpty
+              description="自定义暂无数据文案"
+              extra={
+                <VeyButton type="primary" size="small">
+                  重新加载
+                </VeyButton>
+              }
+            />
+            <details>
+              <summary>局部语言和自定义语言包</summary>
+              <VeyLocaleProvider locale="en">
+                <VeyEmpty />
+              </VeyLocaleProvider>
+              <VeyLocaleProvider locale={customLocale}>
+                <VeyEmpty />
+              </VeyLocaleProvider>
+            </details>
+          </DemoSection>
+          <DemoSection slug="loading">
+            <div className="row">
+              {" "}
+              <VeyCard style={{ width: "320px" }} header="加载中遮罩">
+                <VeyLoading loading={loadingVal} text="正在拼命加载中...">
+                  <div style={{ padding: "40px 20px", textAlign: "center" }}>
+                    <p>点击下方按钮体验局部 Loading 遮罩</p>
+                    <VeyButton
+                      type="primary"
+                      size="small"
+                      onClick={triggerLoading}
+                    >
+                      触发 2 秒 Loading
+                    </VeyButton>
+                  </div>
+                </VeyLoading>
+              </VeyCard>
               <VeyCard style={{ width: "320px" }} header="覆盖层级回归">
                 <div
                   data-ui="qa-loading-cover"
@@ -656,220 +626,106 @@ function App() {
                 </div>
               </VeyCard>
             </div>
-          </section>
-
-          {/* Navigation & Popups */}
-          <section className="card">
-            <h3>
-              Navigation & Popups (Breadcrumb, Tooltip, Toast)
-              面包屑、提示、通知
-            </h3>
-
-            {/* Breadcrumb section */}
-            <div
-              id="component-breadcrumb"
-              className="row component-anchor-target"
-              style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
-                gap: "8px",
-              }}
-            >
-              <label
-                style={{
-                  fontSize: "13px",
-                  color: "var(--vdl-text-secondary)",
-                  fontWeight: 500,
-                }}
+          </DemoSection>
+          <DemoSection slug="breadcrumb">
+            <VeyBreadcrumb>
+              <VeyBreadcrumbItem>首页</VeyBreadcrumbItem>
+              <VeyBreadcrumbItem>系统管理</VeyBreadcrumbItem>
+              <VeyBreadcrumbItem>安全配置</VeyBreadcrumbItem>
+            </VeyBreadcrumb>
+          </DemoSection>
+          <DemoSection slug="tooltip">
+            <div className="row">
+              <VeyTooltip
+                data-ui="qa-tooltip"
+                text="这里是上方的提示内容"
+                position="top"
               >
-                面包屑导航
-              </label>
-              <VeyBreadcrumb>
-                <VeyBreadcrumbItem>首页</VeyBreadcrumbItem>
-                <VeyBreadcrumbItem>系统管理</VeyBreadcrumbItem>
-                <VeyBreadcrumbItem>安全配置</VeyBreadcrumbItem>
-              </VeyBreadcrumb>
+                <VeyButton size="small">上方提示</VeyButton>
+              </VeyTooltip>
+              <VeyTooltip text="这里是下方的提示内容" position="bottom">
+                <VeyButton size="small">下方提示</VeyButton>
+              </VeyTooltip>
+              <VeyTooltip text="这里是左侧的提示内容" position="left">
+                <VeyButton size="small">左侧提示</VeyButton>
+              </VeyTooltip>
+              <VeyTooltip text="这里是右侧的提示内容" position="right">
+                <VeyButton size="small">右侧提示</VeyButton>
+              </VeyTooltip>
+              <VeyTooltip
+                data-ui="qa-tooltip-follow-cursor"
+                text="提示会跟随鼠标移动"
+                followCursor
+              >
+                <VeyButton size="small">跟随鼠标</VeyButton>
+              </VeyTooltip>
             </div>
-
-            <hr
-              style={{
-                border: "none",
-                borderTop: "1px solid var(--vdl-border-default)",
-                width: "100%",
-                margin: "8px 0",
-              }}
+          </DemoSection>
+          <DemoSection slug="toast">
+            <div className="row">
+              <VeyButton
+                type="primary"
+                size="small"
+                onClick={() =>
+                  addToast(
+                    "success",
+                    "成功通知",
+                    "这是一条操作成功的消息提示，3秒后自动消失。",
+                  )
+                }
+              >
+                触发成功通知
+              </VeyButton>
+              <VeyButton
+                type="danger"
+                size="small"
+                onClick={() =>
+                  addToast(
+                    "error",
+                    "错误通知",
+                    "系统遭遇异常，请查看审计日志。",
+                  )
+                }
+              >
+                触发错误通知
+              </VeyButton>
+              <VeyButton
+                type="warning"
+                size="small"
+                onClick={() =>
+                  addToast(
+                    "warning",
+                    "警告通知",
+                    "磁盘空间不足，请及时清理缓存文件。",
+                  )
+                }
+              >
+                触发警告通知
+              </VeyButton>
+              <VeyButton
+                type="info"
+                size="small"
+                onClick={() =>
+                  addToast(
+                    "info",
+                    "常规通知",
+                    "系统于今晚 24:00 进行常规维护升级。",
+                  )
+                }
+              >
+                触发常规通知
+              </VeyButton>
+            </div>
+            {/* Real time toast renderer */}
+            <VeyToast toasts={toasts} onClose={removeToast} />
+          </DemoSection>
+          <DemoSection slug="tabs">
+            <VeyTabs
+              data-ui="qa-tabs"
+              value={activeTab}
+              onChange={setActiveTab}
+              tabs={tabsList}
             />
-
-            {/* Tooltip section */}
-            <div
-              id="component-tooltip"
-              className="row component-anchor-target"
-              style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
-                gap: "12px",
-              }}
-            >
-              <label
-                style={{
-                  fontSize: "13px",
-                  color: "var(--vdl-text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                文字提示 (Tooltip)
-              </label>
-              <div className="row">
-                <VeyTooltip
-                  data-ui="qa-tooltip"
-                  text="这里是上方的提示内容"
-                  position="top"
-                >
-                  <VeyButton size="small">上方提示</VeyButton>
-                </VeyTooltip>
-                <VeyTooltip text="这里是下方的提示内容" position="bottom">
-                  <VeyButton size="small">下方提示</VeyButton>
-                </VeyTooltip>
-                <VeyTooltip text="这里是左侧的提示内容" position="left">
-                  <VeyButton size="small">左侧提示</VeyButton>
-                </VeyTooltip>
-                <VeyTooltip text="这里是右侧的提示内容" position="right">
-                  <VeyButton size="small">右侧提示</VeyButton>
-                </VeyTooltip>
-                <VeyTooltip
-                  data-ui="qa-tooltip-follow-cursor"
-                  text="提示会跟随鼠标移动"
-                  followCursor
-                >
-                  <VeyButton size="small">跟随鼠标</VeyButton>
-                </VeyTooltip>
-              </div>
-            </div>
-
-            <hr
-              style={{
-                border: "none",
-                borderTop: "1px solid var(--vdl-border-default)",
-                width: "100%",
-                margin: "8px 0",
-              }}
-            />
-
-            {/* Toast section */}
-            <div
-              id="component-toast"
-              className="row component-anchor-target"
-              style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
-                gap: "12px",
-              }}
-            >
-              <label
-                style={{
-                  fontSize: "13px",
-                  color: "var(--vdl-text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                通知提示 (Toast)
-              </label>
-              <div className="row">
-                <VeyButton
-                  type="primary"
-                  size="small"
-                  onClick={() =>
-                    addToast(
-                      "success",
-                      "成功通知",
-                      "这是一条操作成功的消息提示，3秒后自动消失。",
-                    )
-                  }
-                >
-                  触发成功通知
-                </VeyButton>
-                <VeyButton
-                  type="danger"
-                  size="small"
-                  onClick={() =>
-                    addToast(
-                      "error",
-                      "错误通知",
-                      "系统遭遇异常，请查看审计日志。",
-                    )
-                  }
-                >
-                  触发错误通知
-                </VeyButton>
-                <VeyButton
-                  type="warning"
-                  size="small"
-                  onClick={() =>
-                    addToast(
-                      "warning",
-                      "警告通知",
-                      "磁盘空间不足，请及时清理缓存文件。",
-                    )
-                  }
-                >
-                  触发警告通知
-                </VeyButton>
-                <VeyButton
-                  type="info"
-                  size="small"
-                  onClick={() =>
-                    addToast(
-                      "info",
-                      "常规通知",
-                      "系统于今晚 24:00 进行常规维护升级。",
-                    )
-                  }
-                >
-                  触发常规通知
-                </VeyButton>
-              </div>
-              {/* Real time toast renderer */}
-              <VeyToast toasts={toasts} onClose={removeToast} />
-            </div>
-          </section>
-
-          {/* Layout & Controls */}
-          <section className="card">
-            <h3>Layout & Controls 布局与控制组件</h3>
-
-            {/* Tabs & ActionMenu demo */}
-            <div
-              className="row"
-              style={{
-                justifyContent: "space-between",
-                width: "100%",
-                alignItems: "flex-end",
-              }}
-            >
-              <div
-                id="component-tabs"
-                className="component-anchor-target"
-                style={{ flex: 1, maxWidth: "500px" }}
-              >
-                <VeyTabs
-                  data-ui="qa-tabs"
-                  value={activeTab}
-                  onChange={setActiveTab}
-                  tabs={tabsList}
-                />
-              </div>
-              <div
-                id="component-action-menu"
-                className="component-anchor-target"
-              >
-                <VeyActionMenu
-                  data-ui="qa-action-menu"
-                  actions={actionsList}
-                  label="管理操作"
-                />
-              </div>
-            </div>
-
             <div style={{ padding: "12px 0" }}>
               {activeTab === "tab1" && (
                 <p
@@ -878,7 +734,7 @@ function App() {
                     color: "var(--vdl-text-secondary)",
                   }}
                 >
-                  [基础配置] 标签页激活。下方是详情列表与表单展示：
+                  [基础配置] 标签页激活。可在此查看常用设置。
                 </p>
               )}
               {activeTab === "tab2" && (
@@ -920,128 +776,81 @@ function App() {
                 )}
               </div>
             </div>
-
-            <div
-              className="row"
-              style={{ alignItems: "flex-start", gap: "24px", width: "100%" }}
-            >
-              {/* Menu demo on left */}
-              <div
-                id="component-menu"
-                className="component-anchor-target"
-                style={{
-                  width: "200px",
-                  flexShrink: 0,
-                  backgroundColor: "var(--vdl-bg-panel)",
-                  border: "1px solid var(--vdl-border-default)",
-                  borderRadius: "var(--vdl-radius-md)",
-                  padding: "12px",
-                }}
-              >
-                <VeyMenu
-                  data-ui="qa-menu"
-                  value={activeMenu}
-                  onChange={setActiveMenu}
-                  items={menuItems}
-                />
-              </div>
-
-              {/* Descriptions & Form demo on right */}
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "20px",
-                }}
-              >
-                <div
-                  id="component-descriptions"
-                  className="component-anchor-target"
-                >
-                  <VeyCard
-                    shadow="never"
-                    style={{ padding: "16px" }}
-                    header="服务状态详情列表 (Descriptions)"
-                  >
-                    <VeyDescriptions
-                      items={descItems}
-                      data={descData}
-                      column={2}
-                      border
-                      slots={{
-                        status: () => (
-                          <VeyTag type="success">{descData.statusText}</VeyTag>
-                        ),
-                      }}
-                    />
-                  </VeyCard>
-                </div>
-
-                <div
-                  id="component-form-item"
-                  className="component-anchor-target"
-                >
-                  <VeyCard
-                    shadow="never"
-                    style={{ padding: "16px" }}
-                    header="表单项配置 (FormItem)"
-                  >
-                    <VeyFormItem
-                      data-ui="qa-form-error"
-                      label="目标节点地址"
-                      required
-                      hint="请填写合法的 IPv4/IPv6 节点通信地址"
-                      error="示例错误：请输入合法的节点地址"
-                    >
-                      <VeyInput
-                        value={textVal}
-                        onChange={setTextVal}
-                        placeholder="例如 192.168.1.100"
-                      />
-                    </VeyFormItem>
-                    <VeyFormItem
-                      label="启用节点自动备份"
-                      hint="每天凌晨 02:00 自动冷备份"
-                    >
-                      <VeySwitch value={true} />
-                    </VeyFormItem>
-                  </VeyCard>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Overlays & Popups */}
-          <section className="card">
-            <h3>Overlays & Popups 弹窗、抽屉与模态框</h3>
+          </DemoSection>
+          <DemoSection slug="action-menu">
             <div className="row">
-              <span id="component-dialog" className="component-anchor-target">
-                <VeyButton
-                  data-ui="qa-open-dialog"
-                  type="primary"
-                  onClick={() => setDialogVisible(true)}
-                >
-                  打开对话框 (Dialog)
-                </VeyButton>
-              </span>
-              <span id="component-drawer" className="component-anchor-target">
-                <VeyButton
-                  data-ui="qa-open-drawer"
-                  type="secondary"
-                  onClick={() => setDrawerVisible(true)}
-                >
-                  打开右侧抽屉 (Drawer)
-                </VeyButton>
-              </span>
-              <span id="component-modal" className="component-anchor-target">
-                <VeyButton type="danger" onClick={() => setModalVisible(true)}>
-                  打开模态框 (Modal)
-                </VeyButton>
-              </span>
+              {" "}
+              <VeyActionMenu
+                data-ui="qa-action-menu"
+                actions={actionsList}
+                label="管理操作"
+              />
             </div>
-
-            {/* Dialog demonstration */}
+          </DemoSection>
+          <DemoSection slug="menu">
+            <div
+              style={{
+                width: "200px",
+                flexShrink: 0,
+                backgroundColor: "var(--vdl-bg-panel)",
+                border: "1px solid var(--vdl-border-default)",
+                borderRadius: "var(--vdl-radius-md)",
+                padding: "12px",
+              }}
+            >
+              <VeyMenu
+                data-ui="qa-menu"
+                value={activeMenu}
+                onChange={setActiveMenu}
+                items={menuItems}
+              />
+            </div>
+          </DemoSection>
+          <DemoSection slug="descriptions">
+            <VeyDescriptions
+              items={descItems}
+              data={descData}
+              column={2}
+              border
+              slots={{
+                status: () => (
+                  <VeyTag type="success">{descData.statusText}</VeyTag>
+                ),
+              }}
+            />
+          </DemoSection>
+          <DemoSection slug="form-item">
+            <VeyFormItem
+              data-ui="qa-form-error"
+              label="目标节点地址"
+              required
+              hint="请填写合法的 IPv4/IPv6 节点通信地址"
+              error="示例错误：请输入合法的节点地址"
+            >
+              <VeyInput
+                value={textVal}
+                onChange={setTextVal}
+                placeholder="例如 192.168.1.100"
+              />
+            </VeyFormItem>
+            <VeyFormItem
+              label="启用节点自动备份"
+              hint="每天凌晨 02:00 自动冷备份"
+            >
+              <VeySwitch value={true} />
+            </VeyFormItem>
+          </DemoSection>
+          <DemoSection slug="dialog">
+            <div className="row">
+              {" "}
+              <VeyButton
+                data-ui="qa-open-dialog"
+                type="primary"
+                onClick={() => setDialogVisible(true)}
+              >
+                打开对话框 (Dialog)
+              </VeyButton>
+            </div>{" "}
             <VeyDialog
               data-ui="qa-dialog"
               visible={dialogVisible}
@@ -1092,8 +901,18 @@ function App() {
                 </VeyButton>
               </div>
             </VeyDialog>
-
-            {/* Drawer demonstration */}
+          </DemoSection>
+          <DemoSection slug="drawer">
+            <div className="row">
+              {" "}
+              <VeyButton
+                data-ui="qa-open-drawer"
+                type="secondary"
+                onClick={() => setDrawerVisible(true)}
+              >
+                打开右侧抽屉 (Drawer)
+              </VeyButton>
+            </div>{" "}
             <VeyDrawer
               data-ui="qa-drawer"
               visible={drawerVisible}
@@ -1165,8 +984,14 @@ function App() {
                 </VeyButton>
               </div>
             </VeyDrawer>
-
-            {/* Modal demonstration */}
+          </DemoSection>
+          <DemoSection slug="modal">
+            <div className="row">
+              {" "}
+              <VeyButton type="danger" onClick={() => setModalVisible(true)}>
+                打开模态框 (Modal)
+              </VeyButton>
+            </div>{" "}
             <VeyModal
               visible={modalVisible}
               title="系统警告"
@@ -1180,232 +1005,157 @@ function App() {
               }}
               onCancel={() => setModalVisible(false)}
             />
-          </section>
-
-          {/* Selection & Pagination */}
-          <section className="card">
-            <h3>Selection & Pagination 下拉选择与分页</h3>
-
+          </DemoSection>
+          <DemoSection slug="select">
+            <div style={{ width: "100%", maxWidth: "320px" }}>
+              <VeyFormItem
+                label="通信通道选择"
+                hint="请选择当前要审计的网络通信通道"
+              >
+                <VeySelect
+                  data-ui="qa-select"
+                  value={selectVal}
+                  onChange={(val) => setSelectVal(val as string)}
+                  options={selectOptions}
+                  onOptionDisabled={(opt) =>
+                    addToast("warning", "选项禁用", `${opt.label} 当前不可选`)
+                  }
+                />
+              </VeyFormItem>
+              <span
+                style={{ fontSize: "12px", color: "var(--vdl-text-muted)" }}
+              >
+                当前选中值: <VeyTag type="primary">{selectVal}</VeyTag>
+              </span>
+            </div>
+          </DemoSection>
+          <DemoSection slug="pagination">
             <div
-              className="row"
               style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
+                display: "flex",
+                alignItems: "center",
                 gap: "20px",
-                width: "100%",
+                flexWrap: "wrap",
               }}
             >
-              {/* Select demo */}
-              <div
-                id="component-select"
-                className="component-anchor-target"
-                style={{ width: "100%", maxWidth: "320px" }}
-              >
-                <VeyFormItem
-                  label="通信通道选择"
-                  hint="请选择当前要审计的网络通信通道"
-                >
-                  <VeySelect
-                    data-ui="qa-select"
-                    value={selectVal}
-                    onChange={(val) => setSelectVal(val as string)}
-                    options={selectOptions}
-                    onOptionDisabled={(opt) =>
-                      addToast("warning", "选项禁用", `${opt.label} 当前不可选`)
-                    }
-                  />
-                </VeyFormItem>
-                <span
-                  style={{ fontSize: "12px", color: "var(--vdl-text-muted)" }}
-                >
-                  当前选中值: <VeyTag type="primary">{selectVal}</VeyTag>
-                </span>
-              </div>
-
-              <hr
-                style={{
-                  border: "none",
-                  borderTop: "1px solid var(--vdl-border-default)",
-                  width: "100%",
-                  margin: "8px 0",
+              <VeyPagination
+                data-ui="qa-pagination"
+                currentPage={currentPageVal}
+                totalPages={totalPagesVal}
+                onPageChange={(page) => {
+                  setCurrentPageVal(page);
+                  addToast("info", "页面切换", `已导航至第 ${page} 页`);
                 }}
               />
-
-              {/* Pagination demo */}
-              <div
-                id="component-pagination"
-                className="component-anchor-target"
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
+              <span
+                style={{ fontSize: "12px", color: "var(--vdl-text-muted)" }}
               >
-                <label
-                  style={{
-                    fontSize: "13px",
-                    color: "var(--vdl-text-secondary)",
-                    fontWeight: 500,
-                  }}
-                >
-                  数据分页导航
-                </label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "20px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <VeyPagination
-                    data-ui="qa-pagination"
-                    currentPage={currentPageVal}
-                    totalPages={totalPagesVal}
-                    onPageChange={(page) => {
-                      setCurrentPageVal(page);
-                      addToast("info", "页面切换", `已导航至第 ${page} 页`);
-                    }}
-                  />
-                  <span
-                    style={{ fontSize: "12px", color: "var(--vdl-text-muted)" }}
-                  >
-                    当前页数:{" "}
-                    <VeyTag type="success">
-                      {currentPageVal} / {totalPagesVal}
-                    </VeyTag>
-                  </span>
-                </div>
-              </div>
+                当前页数:{" "}
+                <VeyTag type="success">
+                  {currentPageVal} / {totalPagesVal}
+                </VeyTag>
+              </span>
             </div>
-          </section>
-
-          {/* Tables & DatePickers */}
-          <section className="card">
-            <h3>Tables & DatePickers 表格与日期时间选择器</h3>
-
+          </DemoSection>
+          <DemoSection slug="date-time-range-picker">
+            <div className="row range-language">
+              <span>组件语言</span>
+              <VeyButton
+                size="small"
+                data-ui="qa-locale-switch"
+                onClick={() =>
+                  setRangeLocale(rangeLocale === "zh-CN" ? "en-US" : "zh-CN")
+                }
+              >
+                {rangeLocale === "zh-CN" ? "切换到 English" : "切换到简体中文"}
+              </VeyButton>
+            </div>
             <div
-              className="row"
-              style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
-                gap: "24px",
-                width: "100%",
-              }}
+              data-ui="qa-range-container"
+              style={{ width: "100%", maxWidth: "450px" }}
             >
-              {/* Date picker demo */}
-              <div
-                id="component-date-time-range-picker"
-                className="component-anchor-target"
-                style={{ width: "100%", maxWidth: "450px" }}
+              <VeyFormItem
+                label="统计时间范围 (DateTimeRangePicker)"
+                hint="点击输入框选择自定义的时间窗口"
               >
-                <VeyFormItem
-                  label="统计时间范围 (DateTimeRangePicker)"
-                  hint="点击输入框选择自定义的时间窗口"
-                >
-                  <VeyDateTimeRangePicker
-                    data-ui="qa-date-time-range"
-                    value={rangeVal}
-                    onChange={setRangeVal}
-                    onApply={() =>
-                      addToast("success", "时间范围已应用", "已选中范围。")
-                    }
-                  />
-                </VeyFormItem>
-                <details>
-                  <summary>局部语言和自定义语言包</summary>
-                  <VeyLocaleProvider locale="en">
-                    <VeyEmpty />
-                  </VeyLocaleProvider>
-                  <VeyLocaleProvider locale={customLocale}>
-                    <VeyEmpty />
-                  </VeyLocaleProvider>
-                </details>
-              </div>
-
-              <hr
+                <VeyDateTimeRangePicker
+                  data-ui="qa-date-time-range"
+                  locale={rangeLocale}
+                  value={rangeVal}
+                  onChange={setRangeVal}
+                  onApply={() =>
+                    addToast("success", "时间范围已应用", "已选中范围。")
+                  }
+                />
+              </VeyFormItem>
+            </div>
+          </DemoSection>
+          <DemoSection slug="table">
+            <div style={{ width: "100%" }}>
+              <label
                 style={{
-                  border: "none",
-                  borderTop: "1px solid var(--vdl-border-default)",
-                  width: "100%",
-                  margin: "8px 0",
+                  fontSize: "13px",
+                  color: "var(--vdl-text-secondary)",
+                  fontWeight: 500,
+                  display: "block",
+                  marginBottom: "12px",
+                }}
+              >
+                自研数据表格 (VeyTable)
+              </label>
+              <VeyTable
+                data-ui="qa-table"
+                data={tableData}
+                columns={tableColumns}
+                border
+                slots={{
+                  status: ({ row }) => (
+                    <VeyTag
+                      type={row.status === "active" ? "success" : "warning"}
+                    >
+                      {row.status === "active" ? "正常运行" : "正在维护"}
+                    </VeyTag>
+                  ),
+                  actions: ({ row }) => (
+                    <VeyButton
+                      type="primary"
+                      size="small"
+                      onClick={() =>
+                        addToast("info", "节点操作", `正在连接到 ${row.name}`)
+                      }
+                    >
+                      管理
+                    </VeyButton>
+                  ),
                 }}
               />
-
-              {/* Table demo */}
-              <div
-                id="component-table"
-                className="component-anchor-target"
-                style={{ width: "100%" }}
-              >
-                <label
-                  style={{
-                    fontSize: "13px",
-                    color: "var(--vdl-text-secondary)",
-                    fontWeight: 500,
-                    display: "block",
-                    marginBottom: "12px",
-                  }}
-                >
-                  自研数据表格 (VeyTable)
-                </label>
-                <VeyTable
-                  data-ui="qa-table"
-                  data={tableData}
-                  columns={tableColumns}
-                  border
-                  slots={{
-                    status: ({ row }) => (
-                      <VeyTag
-                        type={row.status === "active" ? "success" : "warning"}
-                      >
-                        {row.status === "active" ? "正常运行" : "正在维护"}
-                      </VeyTag>
-                    ),
-                    actions: ({ row }) => (
-                      <VeyButton
-                        type="primary"
-                        size="small"
-                        onClick={() =>
-                          addToast("info", "节点操作", `正在连接到 ${row.name}`)
-                        }
-                      >
-                        管理
-                      </VeyButton>
-                    ),
-                  }}
-                />
-              </div>
-
-              {/* Empty table demo */}
-              <div style={{ width: "100%" }}>
-                <label
-                  style={{
-                    fontSize: "13px",
-                    color: "var(--vdl-text-secondary)",
-                    fontWeight: 500,
-                    display: "block",
-                    marginBottom: "12px",
-                  }}
-                >
-                  表格无数据占位状态 (VeyTable Empty)
-                </label>
-                <VeyTable
-                  data={[]}
-                  columns={tableColumns}
-                  border
-                  emptyText="当前网段内未发现可用的安全通信节点。"
-                />
-              </div>
             </div>
-          </section>
+
+            {/* Empty table demo */}
+            <div style={{ width: "100%" }}>
+              <label
+                style={{
+                  fontSize: "13px",
+                  color: "var(--vdl-text-secondary)",
+                  fontWeight: 500,
+                  display: "block",
+                  marginBottom: "12px",
+                }}
+              >
+                表格无数据占位状态 (VeyTable Empty)
+              </label>
+              <VeyTable
+                data={[]}
+                columns={tableColumns}
+                border
+                emptyText="当前网段内未发现可用的安全通信节点。"
+              />
+            </div>
+          </DemoSection>
         </main>
       </div>
     </div>
   );
-
-  return <VeyLocaleProvider locale={locale}>{content}</VeyLocaleProvider>;
 }
 
 export default App;

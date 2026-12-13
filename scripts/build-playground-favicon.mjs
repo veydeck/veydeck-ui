@@ -4,8 +4,8 @@ import pngToIco from "png-to-ico";
 import sharp from "sharp";
 
 const root = resolve(import.meta.dirname, "..");
-const source = resolve(root, "playground/public/favicon.svg");
-const output = resolve(root, "playground/public/favicon.ico");
+const source = resolve(root, "playground-shared/public/favicon.svg");
+const output = resolve(root, "playground-shared/public/favicon.ico");
 const tempDirectory = resolve(root, "node_modules/.tmp/playground-favicon");
 const sizes = [16, 24, 32, 48, 64];
 

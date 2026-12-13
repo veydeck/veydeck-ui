@@ -1,8 +1,27 @@
-# 版本日志
+# Changelog
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
 ## [Unreleased]
+
+### Added
+
+- Playground 支持在 Vue 和 React 之间切换，并保留当前组件位置和明暗主题。
+- 页头显示当前组件库的版本号，提供对应的更新日志和 GitHub 仓库链接。
+- 新增 `pnpm build:site` 和 `pnpm preview:site`，用于构建和预览统一站点。
+
+### Changed
+
+- Vue 和 React Playground 合并为一个全屏桌面站点，默认进入 Vue。两个框架的静态页面和共享资源统一输出到根目录的 `dist/`。
+- 每个组件都有独立的中英文标题、用途说明和交互示例。主题切换改用图标按钮，语言切换移至时间范围选择器示例，仅对该示例生效。
+
+### Fixed
+
+- 修复点击目录或滚动浏览时，目录高亮项与右侧组件示例不一致的问题。
+
+### Removed
+
+- 移除 `pnpm dev:react`，统一使用 `pnpm dev` 启动展示站点。
 
 ## [0.1.0-alpha.3] - 2026-12-13
 

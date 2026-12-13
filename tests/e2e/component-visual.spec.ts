@@ -1,13 +1,11 @@
+import { apps } from "./site";
 import { expect, test, type Page } from "@playwright/test";
 
 async function waitForFonts(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const app of [
-  { name: "vue", url: "http://127.0.0.1:4173" },
-  { name: "react", url: "http://127.0.0.1:4174" },
-] as const) {
+for (const app of apps) {
   test(`${app.name} 高风险组件视觉基线`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(app.url);

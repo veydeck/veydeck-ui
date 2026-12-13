@@ -1,9 +1,7 @@
+import { apps } from "./site";
 import { expect, test } from "@playwright/test";
 
-for (const app of [
-  { name: "vue", url: "http://127.0.0.1:4173" },
-  { name: "react", url: "http://127.0.0.1:4174" },
-]) {
+for (const app of apps) {
   test(`${app.name} Tooltip 跟随鼠标且默认保持锚定`, async ({ page }) => {
     await page.goto(app.url);
     const trigger = page.locator('[data-ui="qa-tooltip-follow-cursor"]');

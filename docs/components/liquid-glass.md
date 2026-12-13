@@ -122,12 +122,7 @@ Teleport/Portal 浮层会同步 Provider 的主题和公共 Token。主题作用
 
 ## 开发与验证
 
-Vue 与 React playground 都提供普通组件页和 Glass Lab。启动后以终端输出的实际地址为准：
-
-```sh
-pnpm dev
-pnpm dev:react
-```
+运行 `pnpm dev` 即可启动 Vue 和 React 的组件展示站点。以终端输出的站点地址为准，在地址后追加 `vue/?glass` 或 `react/?glass` 即可打开对应框架的 Glass Lab。
 
 按目标框架运行检查：
 

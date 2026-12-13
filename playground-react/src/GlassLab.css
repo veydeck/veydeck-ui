@@ -99,11 +99,3 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-@media (max-width: 640px) {
-  .glass-lab {
-    padding: 12px;
-  }
-  .glass-lab-layout {
-    grid-template-columns: 1fr;
-  }
-}
