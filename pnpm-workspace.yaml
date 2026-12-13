@@ -4,3 +4,9 @@ packages:
   - "playground-react"
 
 linkWorkspacePackages: true
+
+catalog:
+  vite: "8.4.2"
+
+overrides:
+  vite: "catalog:"
