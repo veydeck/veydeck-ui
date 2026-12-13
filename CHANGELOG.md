@@ -4,10 +4,33 @@
 
 ## [Unreleased]
 
+## [0.1.0-alpha.3] - 2026-12-13
+
 ### Added
 
-- 为 Vue 与 React 的 `VeyTooltip` 新增可选的 `followCursor` 模式，支持气泡跟随鼠标位置，保留方向设置、显示延迟和视口边缘翻转；默认关闭。
-- 补充 Tooltip 鼠标跟随模式的文档、双端 Playground 示例及单元和浏览器回归测试。
+- Vue 和 React 新增 `VeySplitButton` 分裂按钮，可将「发送」与「发送并下载」等相关操作放在一起。`VeyActionMenu` 也支持通过 `primaryAction` 设置主操作。
+- `VeyTabs` 新增通栏等分的 `panel` 和紧凑的 `inline` 两种样式，便于区分主导航、面板视图和面板内的内容切换。
+- 两端 Playground 新增分裂按钮、标签页样式和全局语言切换示例。
+
+### Fixed
+
+- 修复同页多组 `VeyTabs` 含有同名标签时，使用方向键切换会将焦点移到其他标签组的问题。
+- Vue 和 React 的 `VeyActionMenu` 在禁用时自动收起，焦点位于菜单入口时也可按 Escape 关闭。
+
+## [0.1.0-alpha.2] - 2026-11-30
+
+### Added
+
+- Vue 和 React 新增国际化 Provider，支持简体中文、美式英语及局部文案覆盖。同期发布共享语言包 `@veydeck/locale@0.1.0-alpha.1`。
+- `VeyTooltip` 新增可选的 `followCursor` 模式，支持气泡跟随鼠标移动，默认关闭。
+
+### Changed
+
+- 时间范围选择器的通用文案属性改为可选，日期、时间和星期按语言格式化。
+
+### Fixed
+
+- 时间范围选择器默认按内容宽度显示，避免在宽容器内留下多余空白。
 
 ## [0.1.0-alpha.1] - 2026-10-13
 

@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [0.1.0-alpha.3] - 2026-12-13
+
+### Added
+
+- 新增 `VeySplitButton` 分裂按钮。主按钮触发 `onClick`，右侧箭头展开相关操作。菜单支持键盘导航，按 Escape 关闭并将焦点移回箭头按钮。
+- `VeyTabs` 新增 `variant="panel"` 和 `variant="inline"`。前者将标签等分铺满面板，后者按文字宽度紧凑排列。两种样式默认使用实色，可通过 `glass` 开启玻璃效果。未指定 `variant` 时沿用原有样式。
+- `VeyActionMenu` 新增可选的 `primaryAction` 属性，可在菜单入口旁显示主操作。包入口新增导出 `VeySplitButtonProps` 类型。
+
+### Fixed
+
+- 修复同页多组 `VeyTabs` 含有同名标签时，使用方向键切换会将焦点移到其他标签组的问题。
+- `VeyActionMenu` 在禁用时会关闭已展开的菜单。焦点停留在菜单入口时，也可以按 Escape 收起菜单。
+
 ## [0.1.0-alpha.2] - 2026-11-30
 
 - 新增组件国际化 Provider、简体中文和美式英语语言包，以及局部语言和文案覆盖。
