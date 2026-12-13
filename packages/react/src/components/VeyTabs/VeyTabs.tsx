@@ -17,6 +17,8 @@ export interface VeyTabsProps extends Omit<
   value: string;
   /** 标签页列表 */
   tabs: TabItem[];
+  /** 标签栏外观，用于区分默认导航、通栏面板和轻量内容切换。 */
+  variant?: "default" | "panel" | "inline";
   /** 绑定值改变事件 */
   onChange?: (name: string) => void;
   glass?: VeyGlassValue;
@@ -37,7 +39,11 @@ const TabButton: React.FC<TabButtonProps> = ({
   onClick,
   onKeyDown,
 }) => {
-  const glassRef = useGlass<HTMLButtonElement>(glass, "control", active);
+  const glassRef = useGlass<HTMLButtonElement>(
+    glass,
+    "control",
+    active && glass !== false,
+  );
   return (
     <button
       ref={glassRef}
@@ -61,9 +67,11 @@ export const VeyTabs: React.FC<VeyTabsProps> = ({
   tabs = [],
   onChange,
   glass,
+  variant = "default",
   className = "",
   ...rest
 }) => {
+  const tabGlass = glass ?? (variant === "default" ? undefined : false);
   const handleTabClick = (tab: TabItem) => {
     if (tab.disabled) return;
     onChange?.(tab.name);
@@ -91,23 +99,27 @@ export const VeyTabs: React.FC<VeyTabsProps> = ({
             ];
     if (target) {
       handleTabClick(target.tab);
-      document
-        .querySelector<HTMLElement>(`[data-tab-name="${target.tab.name}"]`)
-        ?.focus();
+      const tablist = event.currentTarget.closest('[role="tablist"]');
+      const buttons =
+        tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      buttons?.[target.tabIndex]?.focus();
     }
   };
 
   return (
-    <div className={`vl-tabs ${className}`.trim()} {...rest}>
+    <div
+      className={`vl-tabs vl-tabs--${variant} ${className}`.trim()}
+      {...rest}
+    >
       <div className="vl-tabs-nav" role="tablist">
-        {tabs.map((tab) => (
+        {tabs.map((tab, index) => (
           <TabButton
             key={tab.name}
             tab={tab}
             active={value === tab.name}
-            glass={glass}
+            glass={tabGlass}
             onClick={() => handleTabClick(tab)}
-            onKeyDown={(event) => handleKeyDown(event, tabs.indexOf(tab))}
+            onKeyDown={(event) => handleKeyDown(event, index)}
           />
         ))}
       </div>

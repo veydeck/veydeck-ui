@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -164,6 +165,33 @@ describe("React 扩展组件行为", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "下一页" }));
     expect(onPage).toHaveBeenCalledWith(2);
+  });
+
+  it("同页的 Tabs 即使有同名项，方向键也只移动当前组的焦点", () => {
+    const primaryChange = vi.fn();
+    const panelChange = vi.fn();
+    const tabs = [
+      { name: "request", label: "请求" },
+      { name: "response", label: "响应" },
+    ];
+    render(
+      <>
+        <VeyTabs value="request" tabs={tabs} onChange={primaryChange} />
+        <VeyTabs
+          variant="panel"
+          value="request"
+          tabs={tabs}
+          onChange={panelChange}
+        />
+      </>,
+    );
+    const panel = within(screen.getAllByRole("tablist")[1]);
+    const request = panel.getByRole("tab", { name: "请求" });
+    request.focus();
+    fireEvent.keyDown(request, { key: "ArrowRight" });
+    expect(panelChange).toHaveBeenCalledWith("response");
+    expect(primaryChange).not.toHaveBeenCalled();
+    expect(panel.getByRole("tab", { name: "响应" })).toHaveFocus();
   });
 
   it("DateTimeRangePicker 提供可操作触发器", () => {

@@ -154,6 +154,32 @@ describe("Vue 扩展组件行为", () => {
     expect(pagination.emitted("page-change")?.at(-1)).toEqual([2]);
   });
 
+  it("同页的 Tabs 即使有同名项，方向键也只移动当前组的焦点", async () => {
+    const props = {
+      modelValue: "request",
+      tabs: [
+        { name: "request", label: "请求" },
+        { name: "response", label: "响应" },
+      ],
+    };
+    const primary = mount(VeyTabs, { attachTo: document.body, props });
+    const panel = mount(VeyTabs, {
+      attachTo: document.body,
+      props: { ...props, variant: "panel" },
+    });
+    try {
+      const [request, response] = panel.findAll('[role="tab"]');
+      request.element.focus();
+      await request.trigger("keydown", { key: "ArrowRight" });
+      expect(panel.emitted("update:modelValue")).toEqual([["response"]]);
+      expect(primary.emitted("update:modelValue")).toBeUndefined();
+      expect(document.activeElement).toBe(response.element);
+    } finally {
+      panel.unmount();
+      primary.unmount();
+    }
+  });
+
   it("DateTimeRangePicker 提供可操作触发器", () => {
     const wrapper = mount(VeyDateTimeRangePicker, {
       props: {

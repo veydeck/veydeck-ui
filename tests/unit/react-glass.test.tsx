@@ -170,6 +170,18 @@ describe("React glass material contract", () => {
     );
   });
 
+  it("keeps solid tab appearances out of the material renderer", () => {
+    const tabs = [{ name: "a", label: "A" }];
+    const { container, rerender } = render(
+      <VeyTabs variant="panel" value="a" tabs={tabs} />,
+    );
+    expect(container.querySelector(".vl-glass")).toBeNull();
+    rerender(<VeyTabs variant="inline" value="a" tabs={tabs} />);
+    expect(container.querySelector(".vl-glass")).toBeNull();
+    rerender(<VeyTabs variant="inline" value="a" tabs={tabs} glass />);
+    expect(container.querySelector(".vl-glass")).not.toBeNull();
+  });
+
   it("applies material to portal surfaces and keeps overlays clear", async () => {
     vi.stubGlobal("CSS", { supports: () => true });
     const { getByRole } = render(

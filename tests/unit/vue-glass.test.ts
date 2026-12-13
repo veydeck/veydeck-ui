@@ -88,6 +88,12 @@ describe("Vue glass material contract", () => {
     await wrapper.setProps({ modelValue: "b" });
     expect(wrapper.findAll(".vl-glass")).toHaveLength(1);
     expect(wrapper.get(".vl-glass").text()).toBe("B");
+    await wrapper.setProps({ variant: "panel" });
+    expect(wrapper.findAll(".vl-glass")).toHaveLength(0);
+    await wrapper.setProps({ variant: "inline" });
+    expect(wrapper.findAll(".vl-glass")).toHaveLength(0);
+    await wrapper.setProps({ glass: true });
+    expect(wrapper.findAll(".vl-glass")).toHaveLength(1);
   });
 
   it("passes the table material through to selection checkboxes", async () => {

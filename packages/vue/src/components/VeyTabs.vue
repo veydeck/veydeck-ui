@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { VeyGlassValue } from "../glass";
 import { useGlass } from "../internal/use-glass";
 /**
@@ -18,9 +19,14 @@ interface Props {
   modelValue: string;
   /** 标签页列表 */
   tabs: TabItem[];
+  /** 标签栏外观，用于区分默认导航、通栏面板和轻量内容切换。 */
+  variant?: "default" | "panel" | "inline";
 }
 
-const props = withDefaults(defineProps<Props>(), { glass: undefined });
+const props = withDefaults(defineProps<Props>(), {
+  glass: undefined,
+  variant: "default",
+});
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string): void;
@@ -50,22 +56,28 @@ function handleKeydown(event: KeyboardEvent, index: number) {
           ];
   if (target) {
     handleTabClick(target.tab);
-    document
-      .querySelector<HTMLElement>(`[data-tab-name="${target.tab.name}"]`)
-      ?.focus();
+    const tablist = (event.currentTarget as HTMLElement | null)?.closest(
+      '[role="tablist"]',
+    );
+    tablist
+      ?.querySelectorAll<HTMLElement>('[role="tab"]')
+      [target.tabIndex]?.focus();
   }
 }
-const vGlass = useGlass(() => props.glass, "control");
+const tabGlass = computed(
+  () => props.glass ?? (props.variant === "default" ? undefined : false),
+);
+const vGlass = useGlass(() => tabGlass.value, "control");
 </script>
 
 <template>
-  <div class="vl-tabs">
+  <div class="vl-tabs" :class="`vl-tabs--${variant}`">
     <div class="vl-tabs-nav" role="tablist">
       <button
         v-for="(tab, index) in tabs"
         type="button"
         :key="tab.name"
-        v-glass="modelValue === tab.name"
+        v-glass="modelValue === tab.name && tabGlass !== false"
         class="vl-tabs-item"
         :class="{
           'is-active': modelValue === tab.name,
@@ -142,5 +154,66 @@ const vGlass = useGlass(() => props.glass, "control");
 .vl-tabs-item.is-disabled {
   cursor: not-allowed;
   opacity: 0.4;
+}
+
+.vl-tabs--panel .vl-tabs-item,
+.vl-tabs--inline .vl-tabs-item {
+  font-family: inherit;
+  transition-property: color;
+}
+
+.vl-tabs--panel .vl-tabs-nav {
+  gap: 0;
+  padding: 0;
+}
+
+.vl-tabs--panel .vl-tabs-item {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  height: 36px;
+  font-size: var(--vdl-font-body-sm);
+}
+
+.vl-tabs--panel .vl-tabs-item:first-child {
+  border-start-start-radius: var(--vdl-radius-md);
+}
+
+.vl-tabs--panel .vl-tabs-item:last-child {
+  border-start-end-radius: var(--vdl-radius-md);
+}
+
+.vl-tabs--panel .vl-tabs-item.is-active {
+  background: var(--vdl-bg-active);
+  box-shadow: inset 0 -2px var(--vdl-primary);
+}
+
+.vl-tabs--panel .vl-tabs-item.is-active::after {
+  content: none;
+}
+
+.vl-tabs--panel .vl-tabs-item:focus-visible {
+  outline: 2px solid var(--vdl-border-brand);
+  outline-offset: -2px;
+}
+
+.vl-tabs--inline .vl-tabs-nav {
+  gap: var(--vdl-space-4);
+  padding-inline: 0;
+}
+
+.vl-tabs--inline .vl-tabs-item {
+  height: 30px;
+  padding-inline: var(--vdl-space-2);
+  font-size: var(--vdl-font-body-sm);
+}
+
+.vl-tabs--inline .vl-tabs-item.is-active {
+  color: var(--vdl-text-primary);
+}
+
+.vl-tabs--inline .vl-tabs-item.is-active::after {
+  inset-inline: var(--vdl-space-2);
+  height: 1px;
+  background: var(--vdl-text-secondary);
 }
 </style>
