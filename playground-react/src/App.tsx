@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   VeyButton,
+  VeySplitButton,
   VeyInput,
   VeySwitch,
   VeyTag,
@@ -144,6 +145,22 @@ function App() {
     { label: "高级设置", name: "tab2" },
     { label: "只读历史", name: "tab3", disabled: true },
   ];
+  const [requestView, setRequestView] = useState("request");
+  const requestViews = [
+    { label: "请求", name: "request" },
+    { label: "响应", name: "response" },
+  ];
+  const [requestSection, setRequestSection] = useState("query");
+  const requestSections = [
+    { label: "查询参数", name: "query" },
+    { label: "请求头", name: "headers" },
+    { label: "请求体", name: "body" },
+  ];
+  const requestExamples: Record<string, string> = {
+    query: "limit=20",
+    headers: "Accept: application/json",
+    body: '{ "name": "example" }',
+  };
 
   // Menu active state & categories
   const [activeMenu, setActiveMenu] = useState("item1");
@@ -341,6 +358,26 @@ function App() {
               <VeyButton type="primary" loading>
                 加载中
               </VeyButton>
+            </div>
+            <div className="row">
+              <VeySplitButton
+                label="发送"
+                menuLabel="发送选项"
+                actions={[
+                  {
+                    label: "发送并下载",
+                    handler: () =>
+                      addToast("success", "下载", "已触发下载操作。"),
+                  },
+                ]}
+                onClick={() => addToast("success", "发送", "已触发发送操作。")}
+              />
+              <VeySplitButton
+                label="发送"
+                disabled
+                actions={[]}
+                onClick={() => {}}
+              />
             </div>
           </section>
 
@@ -854,6 +891,34 @@ function App() {
                   [高级设置] 标签页激活。可以在此处设置高吞吐防火墙规则。
                 </p>
               )}
+            </div>
+
+            <h4 className="tabs-demo-title">面板与内容标签</h4>
+            <div className="tabs-demo-panel" data-ui="qa-tabs-panel-demo">
+              <VeyTabs
+                variant="panel"
+                value={requestView}
+                onChange={setRequestView}
+                tabs={requestViews}
+              />
+              <div className="tabs-demo-content">
+                {requestView === "request" ? (
+                  <>
+                    <VeyTabs
+                      variant="inline"
+                      value={requestSection}
+                      onChange={setRequestSection}
+                      tabs={requestSections}
+                    />
+                    <pre>{requestExamples[requestSection]}</pre>
+                  </>
+                ) : (
+                  <VeyEmpty
+                    className="tabs-demo-empty"
+                    description="发送请求后在这里查看响应"
+                  />
+                )}
+              </div>
             </div>
 
             <div

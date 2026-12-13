@@ -1,3 +1,26 @@
+.tabs-demo-title {
+  margin: 0 0 var(--vdl-space-2);
+  font-size: var(--vdl-font-body);
+}
+
+.tabs-demo-panel {
+  margin-bottom: var(--vdl-space-6);
+  border: 1px solid var(--vdl-border-subtle);
+  border-radius: var(--vdl-radius-md);
+  background: var(--vdl-bg-base);
+}
+
+.tabs-demo-content {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 176px;
+  padding: var(--vdl-space-3);
+}
+
+.tabs-demo-empty {
+  margin: auto;
+}
+
 /* CSS overrides to style the playground wrapper */
 html,
 body,

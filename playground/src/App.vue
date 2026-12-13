@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import {
   VeyButton,
+  VeySplitButton,
   VeyInput,
   VeySwitch,
   VeyTag,
@@ -172,6 +173,22 @@ const tabsList = [
   { label: "高级设置", name: "tab2" },
   { label: "只读历史", name: "tab3", disabled: true },
 ];
+const requestView = ref("request");
+const requestViews = [
+  { label: "请求", name: "request" },
+  { label: "响应", name: "response" },
+];
+const requestSection = ref("query");
+const requestSections = [
+  { label: "查询参数", name: "query" },
+  { label: "请求头", name: "headers" },
+  { label: "请求体", name: "body" },
+];
+const requestExamples: Record<string, string> = {
+  query: "limit=20",
+  headers: "Accept: application/json",
+  body: '{ "name": "example" }',
+};
 
 // Menu active state & categories
 const activeMenu = ref("item1");
@@ -324,6 +341,21 @@ function toggleTheme() {
             <VeyButton type="primary" size="large">大型按钮</VeyButton>
             <VeyButton type="primary" disabled>禁用按钮</VeyButton>
             <VeyButton type="primary" loading>加载中</VeyButton>
+          </div>
+          <div class="row">
+            <VeySplitButton
+              label="发送"
+              menu-label="发送选项"
+              :actions="[
+                {
+                  label: '发送并下载',
+                  handler: () =>
+                    addToast('success', '下载', '已触发下载操作。'),
+                },
+              ]"
+              @click="addToast('success', '发送', '已触发发送操作。')"
+            />
+            <VeySplitButton label="发送" disabled :actions="[]" />
           </div>
         </section>
 
@@ -767,6 +799,30 @@ function toggleTheme() {
             </p>
           </div>
 
+          <h4 class="tabs-demo-title">面板与内容标签</h4>
+          <div class="tabs-demo-panel" data-ui="qa-tabs-panel-demo">
+            <VeyTabs
+              v-model="requestView"
+              variant="panel"
+              :tabs="requestViews"
+            />
+            <div class="tabs-demo-content">
+              <template v-if="requestView === 'request'">
+                <VeyTabs
+                  v-model="requestSection"
+                  variant="inline"
+                  :tabs="requestSections"
+                />
+                <pre>{{ requestExamples[requestSection] }}</pre>
+              </template>
+              <VeyEmpty
+                v-else
+                class="tabs-demo-empty"
+                description="发送请求后在这里查看响应"
+              />
+            </div>
+          </div>
+
           <div
             class="row"
             style="align-items: flex-start; gap: 24px; width: 100%"
@@ -1195,6 +1251,29 @@ function toggleTheme() {
 </template>
 
 <style>
+.tabs-demo-title {
+  margin: 0 0 var(--vdl-space-2);
+  font-size: var(--vdl-font-body);
+}
+
+.tabs-demo-panel {
+  margin-bottom: var(--vdl-space-6);
+  border: 1px solid var(--vdl-border-subtle);
+  border-radius: var(--vdl-radius-md);
+  background: var(--vdl-bg-base);
+}
+
+.tabs-demo-content {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 176px;
+  padding: var(--vdl-space-3);
+}
+
+.tabs-demo-empty {
+  margin: auto;
+}
+
 /* CSS overrides to style the playground wrapper */
 html,
 body,
