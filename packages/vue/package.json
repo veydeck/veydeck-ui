@@ -1,6 +1,6 @@
 {
   "name": "@veydeck/vue",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0",
   "description": "Veydeck Vue 3 UI Component Library",
   "license": "MIT",
   "type": "module",

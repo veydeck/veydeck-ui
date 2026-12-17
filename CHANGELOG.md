@@ -4,8 +4,11 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
 ### Added
 
+- 发布 Veydeck UI 首个正式版本，包含 `@veydeck/tokens`、`@veydeck/icons`、`@veydeck/locale`、`@veydeck/suite-sdk`、`@veydeck/vue` 和 `@veydeck/react`。
 - Playground 支持在 Vue 和 React 之间切换，并保留当前组件位置和明暗主题。
 - 页头显示当前组件库的版本号，提供对应的更新日志和 GitHub 仓库链接。
 - 新增 `pnpm build:site` 和 `pnpm preview:site`，用于构建和预览统一站点。

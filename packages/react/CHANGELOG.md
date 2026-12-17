@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
+- 发布 React 19 组件库的首个正式版本，包含国际化、分裂按钮和多种标签页样式。
+- 使用正式版 `@veydeck/tokens`、`@veydeck/icons` 和 `@veydeck/locale`。
+
 ## [0.1.0-alpha.3] - 2026-12-13
 
 ### Added

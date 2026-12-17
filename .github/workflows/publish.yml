@@ -20,7 +20,7 @@ on:
       version:
         description: Package SemVer
         required: true
-        default: 0.1.0-alpha.1
+        default: 0.1.0
         type: string
 
 permissions:
