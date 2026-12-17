@@ -3,7 +3,7 @@
   "version": "0.1.0-alpha.1",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "pnpm --filter './packages/*' --workspace-concurrency=1 build",
     "dev": "vite --config playground-shared/vite.config.ts",
