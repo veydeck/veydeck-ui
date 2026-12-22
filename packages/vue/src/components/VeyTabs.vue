@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeyTabs.vue
  * @description Veydeck 平台自研标签页组件，支持单选高亮，严格遵循 VDL 设计规范。
@@ -14,7 +11,6 @@ interface TabItem {
 }
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 当前选中的标签页 name */
   modelValue: string;
   /** 标签页列表 */
@@ -24,7 +20,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   variant: "default",
 });
 
@@ -64,10 +59,6 @@ function handleKeydown(event: KeyboardEvent, index: number) {
       [target.tabIndex]?.focus();
   }
 }
-const tabGlass = computed(
-  () => props.glass ?? (props.variant === "default" ? undefined : false),
-);
-const vGlass = useGlass(() => tabGlass.value, "control");
 </script>
 
 <template>
@@ -77,7 +68,6 @@ const vGlass = useGlass(() => tabGlass.value, "control");
         v-for="(tab, index) in tabs"
         type="button"
         :key="tab.name"
-        v-glass="modelValue === tab.name && tabGlass !== false"
         class="vl-tabs-item"
         :class="{
           'is-active': modelValue === tab.name,

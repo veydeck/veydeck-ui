@@ -48,7 +48,7 @@ pnpm preview:site
 ## 文档与测试
 
 - [组件契约](./docs/components/README.md)
-- [Liquid Glass 共享契约](./docs/components/liquid-glass.md)
+- [明暗主题与公共样式变量](./packages/tokens/README.md#主题)
 - [贡献指南](./CONTRIBUTING.md)
 - `pnpm format:check`：检查代码格式，不改写文件。
 - `pnpm check`：格式、类型、构建、单元测试、消费者构建和包归档检查。
@@ -70,7 +70,7 @@ pnpm --filter @veydeck/react build
 
 ## 使用示例
 
-样式入口：
+在应用入口导入公共主题样式，再导入对应框架的组件样式。
 
 ```css
 @import "@veydeck/tokens/index.css";
@@ -80,28 +80,22 @@ Vue：
 
 ```vue
 <script setup lang="ts">
-import { VeyButton, VeyIcon } from "@veydeck/vue";
+import "@veydeck/vue/style.css";
+import { VeyButton } from "@veydeck/vue";
 </script>
 
 <template>
-  <VeyButton type="primary">
-    <VeyIcon name="settings" :size="16" />
-    设置
-  </VeyButton>
+  <VeyButton type="primary">设置</VeyButton>
 </template>
 ```
 
 React：
 
 ```tsx
-import { VeyButton, VeyIcon } from "@veydeck/react";
+import "@veydeck/react/style.css";
+import { VeyButton } from "@veydeck/react";
 
 export function SettingsButton() {
-  return (
-    <VeyButton type="primary">
-      <VeyIcon name="settings" size={16} />
-      设置
-    </VeyButton>
-  );
+  return <VeyButton type="primary">设置</VeyButton>;
 }
 ```

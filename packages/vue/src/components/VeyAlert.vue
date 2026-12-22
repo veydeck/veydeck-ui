@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeyAlert.vue
  * @description Veydeck 平台自研通知横幅组件，严格遵循 VDL 设计规范。
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 警告标题 */
   title?: string;
   /** 警告描述 (如果有 title, 则在下方显示) */
@@ -28,7 +25,6 @@ const locale = useVeyLocale();
 const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   type: "info",
   showIcon: false,
   closable: false,
@@ -41,7 +37,6 @@ const emit = defineEmits<{
 import { ref } from "vue";
 import VeyIcon from "./VeyIcon.vue";
 const visible = ref(true);
-const vGlass = useGlass(() => props.glass, "surface");
 
 function handleClose() {
   visible.value = false;
@@ -58,13 +53,7 @@ function alertIcon(type: NonNullable<Props["type"]>) {
 
 <template>
   <Transition name="vl-alert-fade">
-    <div
-      v-if="visible"
-      v-glass
-      class="vl-alert"
-      :class="[`is-${type}`]"
-      role="alert"
-    >
+    <div v-if="visible" class="vl-alert" :class="[`is-${type}`]" role="alert">
       <div v-if="showIcon" class="vl-alert-icon">
         <VeyIcon :name="alertIcon(type)" :size="16" />
       </div>
@@ -149,25 +138,25 @@ function alertIcon(type: NonNullable<Props["type"]>) {
 .is-info {
   background-color: var(--vdl-info-soft);
   color: var(--vdl-info);
-  border-color: rgba(0, 200, 255, 0.2);
+  border-color: currentColor;
 }
 
 .is-success {
   background-color: var(--vdl-success-soft);
   color: var(--vdl-success);
-  border-color: rgba(0, 210, 122, 0.2);
+  border-color: currentColor;
 }
 
 .is-warning {
   background-color: var(--vdl-warning-soft);
   color: var(--vdl-warning);
-  border-color: rgba(255, 181, 71, 0.2);
+  border-color: currentColor;
 }
 
 .is-error {
   background-color: var(--vdl-danger-soft);
   color: var(--vdl-danger);
-  border-color: rgba(255, 94, 122, 0.2);
+  border-color: currentColor;
 }
 
 /* 动画 */

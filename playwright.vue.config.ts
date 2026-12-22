@@ -5,7 +5,10 @@ export default defineConfig({
   testMatch: [
     "component-behavior.spec.ts",
     "select-position.spec.ts",
-    "vue-glass.spec.ts",
+    "theme.spec.ts",
+    "layout.spec.ts",
+    "tooltip-cursor.spec.ts",
+    "date-time-range-width.spec.ts",
   ],
   grep: /vue/i,
   grepInvert: /\breact\b/i,
@@ -14,7 +17,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { outputFolder: "playwright-report/vue", open: "never" }],
-    ["json", { outputFile: "artifacts/glass/results.json" }],
+    ["json", { outputFile: "artifacts/vue/results.json" }],
   ],
   use: {
     headless: true,
@@ -28,12 +31,10 @@ export default defineConfig({
     {
       name: "vue-firefox",
       use: { browserName: "firefox" },
-      testMatch: "vue-glass.spec.ts",
     },
     {
       name: "vue-webkit",
       use: { browserName: "webkit" },
-      testMatch: "vue-glass.spec.ts",
     },
   ],
   webServer: {

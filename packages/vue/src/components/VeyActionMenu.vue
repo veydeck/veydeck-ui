@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 /**
@@ -28,7 +26,6 @@ const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(
   defineProps<{
-    glass?: VeyGlassValue;
     /** 操作列表 */
     actions: VeyAction[];
     /** 分裂按钮的主操作。 */
@@ -41,7 +38,6 @@ const props = withDefaults(
     defaultIcon?: string;
   }>(),
   {
-    glass: undefined,
     disabled: false,
     defaultIcon: "settings",
   },
@@ -184,10 +180,6 @@ onBeforeUnmount(() => {
   window.removeEventListener("resize", updateDropdownPosition);
   window.removeEventListener("scroll", updateDropdownPosition, true);
 });
-const vGlass = useGlass(
-  () => (props.primaryAction ? false : props.glass),
-  "control",
-);
 </script>
 
 <template>
@@ -209,7 +201,6 @@ const vGlass = useGlass(
     </button>
     <button
       type="button"
-      v-glass="!primaryAction"
       class="vl-action-btn vl-action-trigger"
       :disabled="disabled"
       aria-haspopup="menu"
@@ -221,19 +212,15 @@ const vGlass = useGlass(
       @keydown="handleTriggerKeydown"
     >
       <VeyIcon v-if="primaryAction" name="chevron-down" :size="14" />
-      <template v-else>
-        <VeyIcon class="vl-action-btn-icon" name="settings" :size="16" />
-        <span class="vl-action-btn-text">{{
-          label ?? messages.controls.actionMenu
-        }}</span>
-      </template>
+      <span v-else class="vl-action-btn-text">{{
+        label ?? messages.controls.actionMenu
+      }}</span>
     </button>
     <teleport to="body">
       <transition name="vl-fade">
         <div
           v-if="showMenu"
           ref="dropdownRef"
-          v-glass
           class="vl-dropdown"
           :class="{
             'is-positioned': dropdownPositioned,
@@ -247,7 +234,6 @@ const vGlass = useGlass(
         >
           <template v-for="(action, index) in actions" :key="index">
             <VeyTooltip
-              :glass="glass"
               :text="action.tooltip || ''"
               :disabled="!action.tooltip"
               position="right"
@@ -435,7 +421,6 @@ const vGlass = useGlass(
 }
 
 .vl-split-dropdown {
-  --vl-glass-tint: var(--vdl-bg-panel);
   box-sizing: border-box;
   width: max-content;
   min-width: 0;

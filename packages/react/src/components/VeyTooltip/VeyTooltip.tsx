@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useId } from "react";
 import { createPortal } from "react-dom";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyTooltip.css";
 
 export type TooltipPosition = "top" | "bottom" | "left" | "right";
@@ -19,8 +17,6 @@ export interface VeyTooltipProps extends React.HTMLAttributes<HTMLDivElement> {
   disabled?: boolean;
   /** 子元素 */
   children: React.ReactNode;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 export const VeyTooltip: React.FC<VeyTooltipProps> = ({
@@ -30,7 +26,6 @@ export const VeyTooltip: React.FC<VeyTooltipProps> = ({
   children,
   disabled = false,
   followCursor = false,
-  glass,
   className = "",
   onMouseEnter,
   onMouseLeave,
@@ -46,7 +41,6 @@ export const VeyTooltip: React.FC<VeyTooltipProps> = ({
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
-  const tooltipGlassRef = useGlass<HTMLDivElement>(glass, "surface");
 
   const cursorRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -156,12 +150,11 @@ export const VeyTooltip: React.FC<VeyTooltipProps> = ({
   const setTooltipRef = useCallback(
     (node: HTMLDivElement | null) => {
       tooltipRef.current = node;
-      tooltipGlassRef(node);
       if (node) {
         calculatePosition(node);
       }
     },
-    [calculatePosition, tooltipGlassRef],
+    [calculatePosition],
   );
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {

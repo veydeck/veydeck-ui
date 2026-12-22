@@ -1,8 +1,6 @@
 import { useVeyLocale } from "../../locale";
 import React from "react";
 import { VeyCheckbox } from "../VeyCheckbox/VeyCheckbox";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyTable.css";
 
 export interface VeyTableColumn<T = any> {
@@ -77,8 +75,6 @@ export interface VeyTableProps<T> extends React.HTMLAttributes<HTMLDivElement> {
   selectRowLabel?: string | ((row: T, index: number) => string);
   /** 选择列宽度。 */
   selectionColumnWidth?: number;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 const formatWidth = (width?: string | number) => {
@@ -121,13 +117,12 @@ export function VeyTable<T extends Record<string, any>>({
   selectAllLabel,
   selectRowLabel,
   selectionColumnWidth = 48,
-  glass,
   className = "",
   ...rest
 }: VeyTableProps<T>) {
   const { locale, messages } = useVeyLocale();
   const formatNumber = new Intl.NumberFormat(locale);
-  const glassRef = useGlass<HTMLDivElement>(glass, "surface");
+
   const fixedOffset = (index: number, side: "left" | "right") => {
     const range =
       side === "left" ? columns.slice(0, index) : columns.slice(index + 1);
@@ -206,7 +201,6 @@ export function VeyTable<T extends Record<string, any>>({
   };
   return (
     <div
-      ref={glassRef}
       className={`vl-table-container ${border ? "vl-table-border" : ""} ${className}`.trim()}
       data-native-context-menu="true"
       {...rest}
@@ -229,7 +223,6 @@ export function VeyTable<T extends Record<string, any>>({
                 >
                   <div className="vl-cell vl-table-selection-control">
                     <VeyCheckbox
-                      glass={glass}
                       checked={allPageRowsSelected}
                       indeterminate={somePageRowsSelected}
                       disabled={selectableRows.length === 0}
@@ -292,7 +285,6 @@ export function VeyTable<T extends Record<string, any>>({
                     >
                       <div className="vl-cell vl-table-selection-control">
                         <VeyCheckbox
-                          glass={glass}
                           checked={selectedKeySet.has(
                             resolveRowKey(row, rowIndex),
                           )}

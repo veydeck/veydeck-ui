@@ -1,0 +1,55 @@
+.vl-toolbar {
+  background: var(--vdl-bg-panel);
+  border: 1px solid var(--vdl-border-default);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  min-width: 0;
+  container: vl-toolbar / inline-size;
+  padding: var(--vdl-space-3);
+  gap: var(--vdl-space-3);
+  border-radius: var(--vdl-radius-lg);
+}
+.vl-toolbar-search {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.vl-toolbar-search > * {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.vl-toolbar-filters,
+.vl-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vdl-space-2);
+  max-width: 100%;
+  min-width: 0;
+}
+.vl-toolbar-filters {
+  min-width: min(9rem, 100%);
+}
+.vl-toolbar-filters > * {
+  flex: 1 1 9rem;
+  width: 9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.vl-toolbar-actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+.vl-toolbar-actions > * {
+  max-width: 100%;
+}
+@container vl-toolbar (max-width: 30rem) {
+  .vl-toolbar-search {
+    flex-basis: 100%;
+  }
+  .vl-toolbar-filters {
+    flex: 1 1 9rem;
+  }
+}

@@ -16,6 +16,7 @@
 
 - **适用**：局部异步等待；不替代空状态或错误反馈。
 - **API**：`loading`、`text`、`cover` 和内容。
+- **布局**：包裹内容时由内容决定高度，切换加载状态不撑开容器。独立使用时预留 120px 高度，`cover` 模式跟随父容器。
 - **语义**：宿主 `aria-busy`，遮罩为 live status；reduced-motion 下缩短动画。
 
 ## Empty

@@ -2,8 +2,6 @@ import { useVeyLocale } from "../../locale";
 import React from "react";
 import { createPortal } from "react-dom";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyToast.css";
 
 export interface ToastItem {
@@ -20,17 +18,13 @@ export interface VeyToastProps extends React.HTMLAttributes<HTMLDivElement> {
   onClose?: (id: string) => void;
   /** 关闭按钮的无障碍标签 */
   closeLabel?: string;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 const ToastView: React.FC<{
   toast: ToastItem;
   closeLabel: string;
-  glass?: VeyGlassValue;
   onClose?: (id: string) => void;
-}> = ({ toast, closeLabel, glass, onClose }) => {
-  const glassRef = useGlass<HTMLDivElement>(glass, "surface");
+}> = ({ toast, closeLabel, onClose }) => {
   const iconName =
     toast.type === "success"
       ? "success"
@@ -42,7 +36,6 @@ const ToastView: React.FC<{
 
   return (
     <div
-      ref={glassRef}
       className={`vl-toast-item is-${toast.type}`}
       role={toast.type === "error" ? "alert" : "status"}
     >
@@ -69,7 +62,6 @@ export const VeyToast: React.FC<VeyToastProps> = ({
   toasts = [],
   onClose,
   closeLabel,
-  glass,
   className = "",
   ...rest
 }) => {
@@ -88,7 +80,6 @@ export const VeyToast: React.FC<VeyToastProps> = ({
           key={toast.id}
           toast={toast}
           closeLabel={closeLabel ?? messages.controls.closeNotification}
-          glass={glass}
           onClose={onClose}
         />
       ))}

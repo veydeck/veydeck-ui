@@ -1,6 +1,4 @@
 import React from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyButton.css";
 
 export interface VeyButtonProps extends Omit<
@@ -11,7 +9,6 @@ export interface VeyButtonProps extends Omit<
   size?: "small" | "default" | "large";
   disabled?: boolean;
   loading?: boolean;
-  glass?: VeyGlassValue;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children?: React.ReactNode;
 }
@@ -21,13 +18,11 @@ export const VeyButton: React.FC<VeyButtonProps> = ({
   size = "default",
   disabled = false,
   loading = false,
-  glass,
   onClick,
   className = "",
   children,
   ...rest
 }) => {
-  const glassRef = useGlass<HTMLButtonElement>(glass, "control");
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled || loading) return;
     onClick?.(event);
@@ -37,15 +32,15 @@ export const VeyButton: React.FC<VeyButtonProps> = ({
 
   return (
     <button
-      ref={glassRef}
       className={`vl-button vl-button--${type} vl-button--${size} ${loading ? "is-loading" : ""} ${className}`.trim()}
       disabled={isDisabled}
       type="button"
       onClick={handleClick}
       {...rest}
+      aria-busy={loading || (rest["aria-busy"] ?? false)}
     >
       {loading && (
-        <span className="vl-button-loading-icon">
+        <span className="vl-button-loading-icon" aria-hidden="true">
           <svg className="vl-spinner" viewBox="0 0 50 50">
             <circle
               className="path"

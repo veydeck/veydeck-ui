@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeySwitch.vue
  * @description Veydeck 平台自研开关组件，严格遵循 VDL 设计规范。
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 绑定值 */
   modelValue: boolean;
   /** 激活时的文字 */
@@ -17,7 +14,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   activeText: "",
   disabled: false,
 });
@@ -33,7 +29,6 @@ function toggle() {
   emit("update:modelValue", newValue);
   emit("change", newValue);
 }
-const vGlass = useGlass(() => props.glass, "control");
 </script>
 
 <template>
@@ -47,7 +42,7 @@ const vGlass = useGlass(() => props.glass, "control");
     :disabled="disabled"
   >
     <div class="vl-switch-track">
-      <div v-glass class="vl-switch-handle"></div>
+      <div class="vl-switch-handle"></div>
     </div>
     <span v-if="activeText" class="vl-switch-label">{{ activeText }}</span>
   </button>

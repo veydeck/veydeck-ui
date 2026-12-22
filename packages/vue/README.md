@@ -2,9 +2,7 @@
 
 Veydeck Vue 3 基础组件库，实现 Veydeck Design Language（VDL）的通用交互和视觉规范。
 
-适用表面默认采用 Liquid Glass，支持 `glass` 属性和 `VeyGlassProvider` 统一调节。产品壳层或套件自绘区域使用无布局约束的 `VeyGlassSurface`，不要在消费端重建折射渲染器。滑块、设置界面和偏好存储由消费项目实现。
-
-完整接口、生效范围、降级行为和验证要求参见 [Liquid Glass 共享契约](../../docs/components/liquid-glass.md)。Vue 与 React 的参数语义和默认材质保持一致。
+组件使用浅色和深色两套纯色主题。在文档根元素上设置 `data-theme="light"` 或 `data-theme="dark"`，已打开的弹层会同步更新。切换时保留组件实例和输入状态。
 
 ## 安装
 
@@ -33,7 +31,7 @@ pnpm add vue
 
 ```vue
 <script setup lang="ts">
-import { VeyButton, VeyFormItem, VeyIcon, VeyInput } from "@veydeck/vue";
+import { VeyButton, VeyFormItem, VeyInput } from "@veydeck/vue";
 
 const keyword = defineModel<string>({ default: "" });
 </script>
@@ -55,10 +53,7 @@ const keyword = defineModel<string>({ default: "" });
       placeholder="搜索"
     />
   </VeyFormItem>
-  <VeyButton type="primary">
-    <VeyIcon name="search" :size="16" />
-    查询
-  </VeyButton>
+  <VeyButton type="primary">查询</VeyButton>
 </template>
 ```
 
@@ -68,11 +63,11 @@ const keyword = defineModel<string>({ default: "" });
 
 ## 组件范围
 
-- 操作：按钮、操作菜单
+- 操作：按钮、分裂按钮、操作菜单
 - 输入：输入框、选择器、开关、复选框、日期时间范围
-- 数据：表格、分页、标签、描述列表
+- 数据：表格、选择栏、分页、标签、描述列表
 - 容器：卡片、对话框、抽屉、模态框
-- 材质：全局 Provider、通用 Surface
+- 布局：VeySidebar、VeyToolbar
 - 反馈：告警、通知、加载、空状态、提示
 - 导航：菜单、标签页、面包屑
 

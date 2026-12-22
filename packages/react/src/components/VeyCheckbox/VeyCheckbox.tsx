@@ -1,6 +1,4 @@
 import React, { useEffect, useId, useRef } from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyCheckbox.css";
 
 export interface VeyCheckboxProps extends Omit<
@@ -19,7 +17,6 @@ export interface VeyCheckboxProps extends Omit<
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
-  glass?: VeyGlassValue;
 }
 
 export const VeyCheckbox: React.FC<VeyCheckboxProps> = ({
@@ -32,13 +29,12 @@ export const VeyCheckbox: React.FC<VeyCheckboxProps> = ({
   ariaLabel,
   ariaLabelledby,
   ariaDescribedby,
-  glass,
   className = "",
   children,
   ...rest
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const glassRef = useGlass<HTMLSpanElement>(glass, "input");
+
   const generatedId = useId();
   const resolvedId = id ?? generatedId;
   useEffect(() => {
@@ -72,7 +68,7 @@ export const VeyCheckbox: React.FC<VeyCheckboxProps> = ({
           onChange={handleChange}
           aria-checked={indeterminate ? "mixed" : checked}
         />
-        <span ref={glassRef} className="vl-checkbox-inner" />
+        <span className="vl-checkbox-inner" />
       </span>
       {children && <span className="vl-checkbox-label">{children}</span>}
     </label>

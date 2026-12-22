@@ -87,7 +87,7 @@
   color: var(--vdl-text-on-danger);
 }
 .vl-modal-btn.is-danger:hover {
-  filter: brightness(1.1);
+  background-color: var(--vdl-danger-hover);
 }
 
 @keyframes vl-modal-pop {

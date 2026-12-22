@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
-import { computed, type PropType } from "vue";
+import { computed } from "vue";
 
 /**
  * @file VeyPagination.vue
@@ -14,10 +12,6 @@ const messages = computed(() => locale.value.messages);
 const formatNumber = computed(() => new Intl.NumberFormat(locale.value.locale));
 
 const props = defineProps({
-  glass: {
-    type: [Boolean, Object] as PropType<VeyGlassValue>,
-    default: undefined,
-  },
   currentPage: {
     type: Number,
     required: true,
@@ -86,7 +80,6 @@ function changePage(page: number | string) {
     emit("page-change", page);
   }
 }
-const vGlass = useGlass(() => props.glass, "control");
 </script>
 
 <template>
@@ -96,7 +89,6 @@ const vGlass = useGlass(() => props.glass, "control");
     :aria-label="ariaLabel ?? messages.pagination.label"
   >
     <button
-      v-glass
       class="vl-pagination-btn"
       type="button"
       :aria-label="previousLabel ?? messages.pagination.previous"
@@ -115,7 +107,6 @@ const vGlass = useGlass(() => props.glass, "control");
       <button
         v-else
         type="button"
-        v-glass
         class="vl-pagination-btn"
         :class="{
           active: page === currentPage,
@@ -128,7 +119,6 @@ const vGlass = useGlass(() => props.glass, "control");
       </button>
     </template>
     <button
-      v-glass
       class="vl-pagination-btn"
       type="button"
       :aria-label="nextLabel ?? messages.pagination.next"

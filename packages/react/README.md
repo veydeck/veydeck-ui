@@ -29,7 +29,7 @@ pnpm add react react-dom
 
 ```tsx
 import { useState } from "react";
-import { VeyButton, VeyFormItem, VeyIcon, VeyInput } from "@veydeck/react";
+import { VeyButton, VeyFormItem, VeyInput } from "@veydeck/react";
 
 export default function SearchPanel() {
   const [keyword, setKeyword] = useState("");
@@ -53,10 +53,7 @@ export default function SearchPanel() {
           placeholder="搜索"
         />
       </VeyFormItem>
-      <VeyButton type="primary">
-        <VeyIcon name="search" size={16} />
-        查询
-      </VeyButton>
+      <VeyButton type="primary">查询</VeyButton>
     </div>
   );
 }
@@ -66,37 +63,17 @@ export default function SearchPanel() {
 
 受控组件的 `value`（Checkbox 为 `checked`）为必填，变化统一通过 `onChange` 返回。React DOM 属性使用 `readOnly`、`maxLength`、`autoComplete`、`htmlFor` 和 `className` 等惯用名称，不提供小写兼容别名；业务参数、默认值及配置对象字段与 Vue 契约保持一致。
 
-## Liquid Glass
+## 主题
 
-标准组件默认启用 Liquid Glass，并从最近的 `VeyGlassProvider` 继承配置。应用可以在根部统一关闭或调整强度，也可以通过组件的 `glass` 属性局部覆盖：
-
-```tsx
-import { VeyButton, VeyGlassProvider, VeyGlassSurface } from "@veydeck/react";
-
-export default function Shell() {
-  return (
-    <VeyGlassProvider glass={{ intensity: 0.8 }}>
-      <VeyGlassSurface as="section" profile="surface">
-        自绘应用壳层
-      </VeyGlassSurface>
-      <VeyButton>继承材质</VeyButton>
-      <VeyButton glass={false}>局部实色</VeyButton>
-    </VeyGlassProvider>
-  );
-}
-```
-
-`VeyGlassSurface` 只提供材质，不附带业务间距与布局；`profile` 可选 `control`、`surface` 或 `input`。`glass` 接受布尔值或 `intensity`、`refraction`、`blur`、`opacity`、`highlight` 参数。光学默认值及关闭时的实色降级由 `@veydeck/tokens` 管理；Portal 浮层会自动同步 Provider 的主题与公共 Token。
-
-完整接口、生效范围、降级行为和验证要求参见 [Liquid Glass 共享契约](../../docs/components/liquid-glass.md)。Vue 与 React 的参数语义和默认材质保持一致。
+组件使用浅色和深色两套纯色主题。在文档根元素上设置 `data-theme="light"` 或 `data-theme="dark"`，已打开的弹层会同步更新。切换时保留组件实例和输入状态。
 
 ## 组件范围
 
-- 操作：按钮、操作菜单
+- 操作：按钮、分裂按钮、操作菜单
 - 输入：输入框、选择器、开关、复选框、日期时间范围
-- 数据：表格、分页、标签、描述列表
+- 数据：表格、选择栏、分页、标签、描述列表
 - 容器：卡片、对话框、抽屉、模态框
-- 材质：Glass Provider、自绘 Glass Surface
+- 布局：VeySidebar、VeyToolbar
 - 反馈：告警、通知、加载、空状态、提示
 - 导航：菜单、标签页、面包屑
 

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeySelectionBar.vue
  * @description 为表格及列表的批量选择状态提供统一摘要和操作布局。
@@ -9,7 +7,6 @@ import { useGlass } from "../internal/use-glass";
 import VeyButton from "./VeyButton.vue";
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 已选择项目数量。 */
   count: number;
   /** 数量前的本地化说明，例如“已选择”。 */
@@ -22,19 +19,17 @@ interface Props {
   ariaLabel?: string;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
+withDefaults(defineProps<Props>(), {
   clearDisabled: false,
 });
 
 const emit = defineEmits<{
   clear: [];
 }>();
-const vGlass = useGlass(() => props.glass, "control");
 </script>
 
 <template>
-  <div v-glass class="vl-selection-bar" data-ui="selection-bar">
+  <div class="vl-selection-bar" data-ui="selection-bar">
     <div
       class="vl-selection-summary"
       role="status"
@@ -49,7 +44,6 @@ const vGlass = useGlass(() => props.glass, "control");
     <div class="vl-selection-actions" data-slot="selection-actions">
       <slot></slot>
       <VeyButton
-        :glass="glass"
         v-if="clearLabel"
         :disabled="clearDisabled"
         data-ui="clear-selection"

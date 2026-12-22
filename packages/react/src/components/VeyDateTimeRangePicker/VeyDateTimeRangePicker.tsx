@@ -14,8 +14,6 @@ import {
 import { useVeyLocale } from "../../locale";
 import { createPortal } from "react-dom";
 import { computeFloatingPosition } from "../../internal/floating-position";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyDateTimeRangePicker.css";
 
 export interface DateTimeRangeValue {
@@ -64,8 +62,6 @@ export interface VeyDateTimeRangePickerProps extends Omit<
   onChange?: (value: DateTimeRangeValue) => void;
   /** 点击确认应用时的回调 */
   onApply?: (value: DateTimeRangeValue) => void;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 // --- Date Utils ---
@@ -141,14 +137,12 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
   disabled = false,
   onChange,
   onApply,
-  glass,
   className = "",
   ...rest
 }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const triggerGlassRef = useGlass<HTMLButtonElement>(glass, "input");
-  const panelGlassRef = useGlass<HTMLDivElement>(glass, "input");
+
   const [isOpen, setIsOpen] = useState(false);
   const [activeBoundary, setActiveBoundary] = useState<"start" | "end">(
     "start",
@@ -428,10 +422,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
       {...rest}
     >
       <button
-        ref={(node) => {
-          triggerRef.current = node;
-          triggerGlassRef(node);
-        }}
+        ref={triggerRef}
         type="button"
         className={`range-trigger ${isPlaceholder ? "is-placeholder" : ""}`.trim()}
         disabled={disabled}
@@ -443,10 +434,7 @@ export const VeyDateTimeRangePicker: React.FC<VeyDateTimeRangePickerProps> = ({
       {isOpen &&
         createPortal(
           <div
-            ref={(node) => {
-              panelRef.current = node;
-              panelGlassRef(node);
-            }}
+            ref={panelRef}
             onFocus={(event) => {
               focusedDay.current =
                 event.target instanceof HTMLButtonElement &&

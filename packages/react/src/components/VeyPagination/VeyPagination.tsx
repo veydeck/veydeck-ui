@@ -1,7 +1,5 @@
 import { useVeyLocale } from "../../locale";
 import React, { useMemo } from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyPagination.css";
 
 export interface VeyPaginationProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -16,16 +14,7 @@ export interface VeyPaginationProps extends React.HTMLAttributes<HTMLDivElement>
   ariaLabel?: string;
   previousLabel?: string;
   nextLabel?: string;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
-
-const PaginationButton: React.FC<
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { glass?: VeyGlassValue }
-> = ({ glass, ...props }) => {
-  const glassRef = useGlass<HTMLButtonElement>(glass, "control");
-  return <button ref={glassRef} {...props} />;
-};
 
 export const VeyPagination: React.FC<VeyPaginationProps> = ({
   currentPage,
@@ -35,7 +24,6 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
   ariaLabel,
   previousLabel,
   nextLabel,
-  glass,
   className = "",
   ...rest
 }) => {
@@ -99,8 +87,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
       aria-label={ariaLabel ?? messages.pagination.label}
       {...rest}
     >
-      <PaginationButton
-        glass={glass}
+      <button
         type="button"
         className="vl-pagination-btn"
         onClick={() => changePage(currentPage - 1)}
@@ -108,7 +95,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
         aria-label={previousLabel ?? messages.pagination.previous}
       >
         &lt;
-      </PaginationButton>
+      </button>
 
       {pages.map((page, index) => {
         const isActive = page === currentPage;
@@ -122,8 +109,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
             …
           </span>
         ) : (
-          <PaginationButton
-            glass={glass}
+          <button
             key={index}
             type="button"
             className={`vl-pagination-btn ${isActive ? "active" : ""} ${isEllipsis ? "ellipsis" : ""}`.trim()}
@@ -132,12 +118,11 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
             aria-label={messages.pagination.page(formatNumber.format(page))}
           >
             {formatNumber.format(page)}
-          </PaginationButton>
+          </button>
         );
       })}
 
-      <PaginationButton
-        glass={glass}
+      <button
         type="button"
         className="vl-pagination-btn"
         onClick={() => changePage(currentPage + 1)}
@@ -145,7 +130,7 @@ export const VeyPagination: React.FC<VeyPaginationProps> = ({
         aria-label={nextLabel ?? messages.pagination.next}
       >
         &gt;
-      </PaginationButton>
+      </button>
     </nav>
   );
 };

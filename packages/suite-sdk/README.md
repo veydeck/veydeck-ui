@@ -30,11 +30,10 @@ const bridge = createSuiteBridge();
 bridge.ready();
 ```
 
-SDK 会把最终主题写入：
+应用可从根元素读取当前主题和浏览器配色方案。
 
 ```ts
 document.documentElement.dataset.theme;
-document.documentElement.dataset.glass;
 document.documentElement.style.colorScheme;
 ```
 
@@ -43,7 +42,6 @@ document.documentElement.style.colorScheme;
 ```ts
 const unsubscribe = bridge.subscribeTheme((theme) => {
   console.log(theme.resolvedTheme);
-  console.log(theme.glassEnabled);
 });
 
 unsubscribe();

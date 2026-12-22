@@ -28,7 +28,7 @@
     "type-check:react": "pnpm --filter @veydeck/locale build && pnpm --filter @veydeck/tokens build && pnpm --filter @veydeck/react type-check",
     "build:react": "pnpm --filter @veydeck/locale build && pnpm --filter @veydeck/tokens build && pnpm --filter @veydeck/react build",
     "test:unit:react": "vitest run tests/unit/react-*.test.tsx",
-    "test:e2e:react": "playwright test tests/e2e/react-glass.spec.ts",
+    "test:e2e:react": "playwright test --grep react",
     "check:react": "pnpm type-check:react && pnpm build:react && pnpm test:unit:react && pnpm -C playground-react build"
   },
   "devDependencies": {

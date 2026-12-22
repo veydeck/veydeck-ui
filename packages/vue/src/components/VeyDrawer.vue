@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { activateModalLifecycle } from "../internal/modal-lifecycle";
 
@@ -20,14 +18,12 @@ const messages = computed(() => locale.value.messages);
 const props = withDefaults(
   defineProps<{
     closeLabel?: string;
-    glass?: VeyGlassValue;
     modelValue: boolean;
     title?: string;
     width?: string;
     closeOnOverlay?: boolean;
   }>(),
   {
-    glass: undefined,
     title: "",
     width: "420px",
     closeOnOverlay: true,
@@ -67,7 +63,6 @@ watch(
   { immediate: true },
 );
 onBeforeUnmount(() => deactivate?.());
-const vGlass = useGlass(() => props.glass, "surface");
 </script>
 
 <template>
@@ -81,7 +76,6 @@ const vGlass = useGlass(() => props.glass, "surface");
       >
         <div
           ref="panelRef"
-          v-glass
           class="vl-drawer-panel"
           :style="drawerStyle"
           role="dialog"

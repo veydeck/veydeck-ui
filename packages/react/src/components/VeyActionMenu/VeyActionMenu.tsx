@@ -5,8 +5,6 @@ import { VeyIcon } from "../VeyIcon/VeyIcon";
 import { VeyTooltip } from "../VeyTooltip/VeyTooltip";
 import "./VeyActionMenu.css";
 import { computeFloatingPosition } from "../../internal/floating-position";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 
 const ACTION_MENU_OPEN_EVENT = "veydeck-action-menu-open";
 
@@ -30,8 +28,6 @@ export interface VeyActionMenuProps extends React.HTMLAttributes<HTMLDivElement>
   disabled?: boolean;
   /** 菜单项默认图标 */
   defaultIcon?: string;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
@@ -40,7 +36,6 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   label,
   disabled = false,
   defaultIcon = "settings",
-  glass,
   className = "",
   ...rest
 }) => {
@@ -54,15 +49,7 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
   const menuRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef(false);
-  const triggerGlassRef = useGlass<HTMLButtonElement>(
-    glass,
-    "control",
-    !primaryAction,
-  );
-  const dropdownGlassRef = useGlass<HTMLDivElement>(
-    primaryAction ? false : glass,
-    "control",
-  );
+
   const split = !!primaryAction;
 
   const updateDropdownPosition = useCallback(() => {
@@ -233,7 +220,6 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
         </button>
       )}
       <button
-        ref={triggerGlassRef}
         type="button"
         className="vl-action-btn vl-action-trigger"
         disabled={disabled}
@@ -246,22 +232,16 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
         {split ? (
           <VeyIcon name="chevron-down" size={14} />
         ) : (
-          <>
-            <VeyIcon className="vl-action-btn-icon" name="settings" size={16} />
-            <span className="vl-action-btn-text">
-              {label ?? messages.controls.actionMenu}
-            </span>
-          </>
+          <span className="vl-action-btn-text">
+            {label ?? messages.controls.actionMenu}
+          </span>
         )}
       </button>
 
       {showMenu &&
         createPortal(
           <div
-            ref={(node) => {
-              dropdownRef.current = node;
-              dropdownGlassRef(node);
-            }}
+            ref={dropdownRef}
             className={`vl-dropdown ${dropdownPositioned ? "is-positioned" : ""} ${split ? "vl-split-dropdown" : ""}`.trim()}
             role="menu"
             style={dropdownStyle}
@@ -297,7 +277,6 @@ export const VeyActionMenu: React.FC<VeyActionMenuProps> = ({
                   text={action.tooltip || ""}
                   disabled={!action.tooltip}
                   position="right"
-                  glass={glass}
                   className="vl-dropdown-tooltip-wrapper"
                 >
                   {buttonNode}

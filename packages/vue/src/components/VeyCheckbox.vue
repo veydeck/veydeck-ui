@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import { computed, ref, useId, watchEffect } from "vue";
 /**
  * @file VeyCheckbox.vue
@@ -8,7 +6,6 @@ import { computed, ref, useId, watchEffect } from "vue";
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 绑定值 */
   modelValue: boolean;
   /** 禁用状态 */
@@ -22,7 +19,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   disabled: false,
 });
 
@@ -44,7 +40,6 @@ function toggle() {
   emit("update:modelValue", newValue);
   emit("change", newValue);
 }
-const vGlass = useGlass(() => props.glass, "input");
 </script>
 
 <template>
@@ -72,7 +67,7 @@ const vGlass = useGlass(() => props.glass, "input");
         :aria-checked="indeterminate ? 'mixed' : modelValue"
         @change="toggle"
       />
-      <span v-glass class="vl-checkbox-inner"></span>
+      <span class="vl-checkbox-inner"></span>
     </span>
     <span v-if="$slots.default" class="vl-checkbox-label">
       <slot></slot>
@@ -162,10 +157,6 @@ const vGlass = useGlass(() => props.glass, "input");
 .vl-checkbox.is-active .vl-checkbox-inner,
 .vl-checkbox.is-indeterminate .vl-checkbox-inner {
   border-color: var(--vdl-primary);
-}
-
-.vl-checkbox.is-active .vl-checkbox-inner[data-glass-mode="solid"],
-.vl-checkbox.is-indeterminate .vl-checkbox-inner[data-glass-mode="solid"] {
   background-color: var(--vdl-primary);
 }
 
@@ -187,6 +178,13 @@ const vGlass = useGlass(() => props.glass, "input");
 .vl-checkbox-original:focus-visible + .vl-checkbox-inner {
   box-shadow: var(--vdl-focus-ring);
   border-color: var(--vdl-primary);
+}
+
+@media (forced-colors: active) {
+  .vl-checkbox-original:focus-visible + .vl-checkbox-inner {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 .vl-checkbox-label {

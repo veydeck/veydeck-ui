@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeyToast.vue
  * @description Veydeck 平台自研通知提示组件，支持多种类型和自动消失。
@@ -21,16 +19,12 @@ export interface ToastItem {
 const locale = useVeyLocale();
 const messages = computed(() => locale.value.messages);
 
-const props = withDefaults(
-  defineProps<{
-    glass?: VeyGlassValue;
-    /** 通知列表 */
-    toasts: ToastItem[];
-    /** 关闭按钮的无障碍标签 */
-    closeLabel?: string;
-  }>(),
-  { glass: undefined },
-);
+defineProps<{
+  /** 通知列表 */
+  toasts: ToastItem[];
+  /** 关闭按钮的无障碍标签 */
+  closeLabel?: string;
+}>();
 
 const emit = defineEmits<{
   (e: "close", id: string): void;
@@ -42,7 +36,6 @@ function toastIcon(type: ToastItem["type"]) {
   if (type === "warning") return "warning";
   return "info";
 }
-const vGlass = useGlass(() => props.glass, "surface");
 </script>
 
 <template>
@@ -56,7 +49,6 @@ const vGlass = useGlass(() => props.glass, "surface");
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          v-glass
           class="vl-toast-item"
           :class="[`is-${toast.type}`]"
           :role="toast.type === 'error' ? 'alert' : 'status'"

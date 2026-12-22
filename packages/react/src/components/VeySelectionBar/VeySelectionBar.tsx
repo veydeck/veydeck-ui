@@ -1,7 +1,5 @@
 import React from "react";
 import { VeyButton } from "../VeyButton/VeyButton";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeySelectionBar.css";
 
 export interface VeySelectionBarProps extends Omit<
@@ -22,8 +20,6 @@ export interface VeySelectionBarProps extends Omit<
   onClear?: () => void;
   /** 批量操作。 */
   children?: React.ReactNode;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 export const VeySelectionBar: React.FC<VeySelectionBarProps> = ({
@@ -34,14 +30,11 @@ export const VeySelectionBar: React.FC<VeySelectionBarProps> = ({
   ariaLabel,
   onClear,
   children,
-  glass,
   className = "",
   ...rest
 }) => {
-  const glassRef = useGlass<HTMLDivElement>(glass, "control");
   return (
     <div
-      ref={glassRef}
       className={`vl-selection-bar ${className}`.trim()}
       {...rest}
       data-ui="selection-bar"
@@ -61,7 +54,6 @@ export const VeySelectionBar: React.FC<VeySelectionBarProps> = ({
         {children}
         {clearLabel && (
           <VeyButton
-            glass={glass}
             disabled={clearDisabled}
             data-ui="clear-selection"
             onClick={onClear}

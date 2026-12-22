@@ -59,25 +59,25 @@
 .is-info {
   background-color: var(--vdl-info-soft);
   color: var(--vdl-info);
-  border-color: rgba(0, 200, 255, 0.2);
+  border-color: currentColor;
 }
 
 .is-success {
   background-color: var(--vdl-success-soft);
   color: var(--vdl-success);
-  border-color: rgba(0, 210, 122, 0.2);
+  border-color: currentColor;
 }
 
 .is-warning {
   background-color: var(--vdl-warning-soft);
   color: var(--vdl-warning);
-  border-color: rgba(255, 181, 71, 0.2);
+  border-color: currentColor;
 }
 
 .is-error {
   background-color: var(--vdl-danger-soft);
   color: var(--vdl-danger);
-  border-color: rgba(255, 94, 122, 0.2);
+  border-color: currentColor;
 }
 
 /* 动画 */

@@ -1,9 +1,19 @@
 import { apps } from "./site";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 async function openApp(page: Page, url: string) {
   await page.goto(url);
   await page.emulateMedia({ reducedMotion: "reduce" });
+}
+
+/** 直接比较 SVG 与按钮的中心，避免只校验外层容器而漏掉基线偏移。 */
+async function expectCenteredIcon(button: Locator, selector: string) {
+  const [box, icon] = await Promise.all([
+    button.boundingBox(),
+    button.locator(selector).boundingBox(),
+  ]);
+  expect(icon!.x + icon!.width / 2).toBeCloseTo(box!.x + box!.width / 2, 1);
+  expect(icon!.y + icon!.height / 2).toBeCloseTo(box!.y + box!.height / 2, 1);
 }
 
 for (const app of apps)
@@ -172,6 +182,61 @@ for (const app of apps)
       expect(layers.menu).toBeGreaterThan(layers.drawer);
     });
 
+    test("文字与图标按钮加载时保持位置、尺寸和无障碍名称", async ({ page }) => {
+      await openApp(page, app.url + "#component-button");
+      const text = page.locator('[data-ui="demo-next"]');
+      const icon = page.locator('[data-ui="demo-refresh"]');
+      await text.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      const controls = [text, icon];
+      const bounds = () =>
+        Promise.all(controls.map((button) => button.boundingBox()));
+      const original = await bounds();
+      await expectCenteredIcon(icon, ".vl-icon svg");
+      for (const [index, button] of controls.entries()) {
+        await button.click();
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute("aria-busy", "true");
+        await expect(button).toHaveCSS("opacity", "1");
+        await expect(button).toHaveAccessibleName(
+          index === 0 ? "下一步" : "刷新",
+        );
+        await expect(button.locator(".vl-button-content")).toHaveCSS(
+          "opacity",
+          "0",
+        );
+        await expectCenteredIcon(button, ".vl-spinner");
+        expect(await bounds()).toEqual(original);
+      }
+      for (const button of controls) {
+        await expect(button).toBeEnabled();
+        await expect(button).toHaveAttribute("aria-busy", "false");
+        await expect(button.locator(".vl-button-content")).toHaveCSS(
+          "opacity",
+          "1",
+        );
+        await expect(button.locator(".vl-spinner")).toHaveCount(0);
+      }
+      expect(await bounds()).toEqual(original);
+      await expectCenteredIcon(icon, ".vl-icon svg");
+    });
+
+    test("短内容切换局部加载时不改变高度", async ({ page }) => {
+      await openApp(page, app.url + "#component-loading");
+      const trigger = page.getByRole("button", { name: "触发 2 秒 Loading" });
+      const host = page.locator(".vl-loading-host").filter({ has: trigger });
+      await host.evaluate((el) => {
+        (el.firstElementChild as HTMLElement).style.cssText =
+          "height:60px;overflow:hidden;padding:0";
+      });
+      const height = await host.evaluate((el) => el.clientHeight);
+      await trigger.evaluate((el) => (el as HTMLElement).click());
+      await expect(host).toHaveAttribute("aria-busy", "true");
+      await expect(host.getByRole("status")).toHaveAccessibleName("正在加载…");
+      expect(await host.evaluate((el) => el.clientHeight)).toBe(height);
+      await expect(host).toHaveAttribute("aria-busy", "false");
+      expect(await host.evaluate((el) => el.clientHeight)).toBe(height);
+    });
     test("Loading cover 覆盖父容器内的高层级内容", async ({ page }) => {
       await openApp(page, app.url);
       const fixture = page.locator('[data-ui="qa-loading-cover"]');

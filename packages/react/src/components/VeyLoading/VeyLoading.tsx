@@ -24,7 +24,7 @@ export const VeyLoading: React.FC<VeyLoadingProps> = ({
     <div
       className={`vl-loading-host ${cover ? "is-cover" : ""} ${
         loading ? "is-loading" : ""
-      } ${className}`.trim()}
+      } ${children == null || typeof children === "boolean" ? "is-standalone" : ""} ${className}`.trim()}
       aria-busy={loading}
       {...rest}
     >

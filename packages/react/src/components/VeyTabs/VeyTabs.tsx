@@ -1,6 +1,4 @@
 import React from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyTabs.css";
 
 export interface TabItem {
@@ -21,13 +19,11 @@ export interface VeyTabsProps extends Omit<
   variant?: "default" | "panel" | "inline";
   /** 绑定值改变事件 */
   onChange?: (name: string) => void;
-  glass?: VeyGlassValue;
 }
 
 interface TabButtonProps {
   tab: TabItem;
   active: boolean;
-  glass?: VeyGlassValue;
   onClick: () => void;
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>;
 }
@@ -35,18 +31,11 @@ interface TabButtonProps {
 const TabButton: React.FC<TabButtonProps> = ({
   tab,
   active,
-  glass,
   onClick,
   onKeyDown,
 }) => {
-  const glassRef = useGlass<HTMLButtonElement>(
-    glass,
-    "control",
-    active && glass !== false,
-  );
   return (
     <button
-      ref={glassRef}
       type="button"
       className={`vl-tabs-item ${active ? "is-active" : ""} ${tab.disabled ? "is-disabled" : ""}`.trim()}
       role="tab"
@@ -66,12 +55,10 @@ export const VeyTabs: React.FC<VeyTabsProps> = ({
   value,
   tabs = [],
   onChange,
-  glass,
   variant = "default",
   className = "",
   ...rest
 }) => {
-  const tabGlass = glass ?? (variant === "default" ? undefined : false);
   const handleTabClick = (tab: TabItem) => {
     if (tab.disabled) return;
     onChange?.(tab.name);
@@ -117,7 +104,6 @@ export const VeyTabs: React.FC<VeyTabsProps> = ({
             key={tab.name}
             tab={tab}
             active={value === tab.name}
-            glass={tabGlass}
             onClick={() => handleTabClick(tab)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           />

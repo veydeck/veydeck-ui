@@ -1,7 +1,5 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeyTable.vue
  * @description Veydeck 平台自研表格组件，严格遵循 VDL 设计规范。
@@ -32,7 +30,6 @@ const formatNumber = computed(() => new Intl.NumberFormat(locale.value.locale));
 
 const props = withDefaults(
   defineProps<{
-    glass?: VeyGlassValue;
     /** 表格数据 */
     data: T[];
     /** 列配置 */
@@ -57,7 +54,6 @@ const props = withDefaults(
     selectionColumnWidth?: number;
   }>(),
   {
-    glass: undefined,
     border: false,
     selectable: false,
     selectedRowKeys: () => [],
@@ -192,12 +188,10 @@ function updatePageSelection(selected: boolean) {
   }
   updateSelection([...next]);
 }
-const vGlass = useGlass(() => props.glass, "surface");
 </script>
 
 <template>
   <div
-    v-glass
     class="vl-table-container"
     :class="{ 'vl-table-border': border }"
     data-native-context-menu
@@ -218,7 +212,6 @@ const vGlass = useGlass(() => props.glass, "surface");
             >
               <div class="vl-cell vl-table-selection-control">
                 <VeyCheckbox
-                  :glass="glass"
                   :model-value="allPageRowsSelected"
                   :indeterminate="somePageRowsSelected"
                   :disabled="selectableRows.length === 0"
@@ -279,7 +272,6 @@ const vGlass = useGlass(() => props.glass, "surface");
               >
                 <div class="vl-cell vl-table-selection-control">
                   <VeyCheckbox
-                    :glass="glass"
                     :model-value="
                       selectedKeySet.has(resolveRowKey(row, rowIndex))
                     "

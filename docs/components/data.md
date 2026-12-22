@@ -7,6 +7,10 @@
 - **行为**：`rowKey` 必须稳定；多个左右固定列累计偏移；容器负责横向滚动。
 - **映射**：Vue scoped slots；React render/slots 回调。覆盖空态、重排、多个固定列和 320px 容器。
 
+## SelectionBar
+
+使用 `VeySelectionBar` 显示已选数量及批量操作。传入 `label` 和 `count`，通过 Vue 默认插槽或 React 的 `children` 放置操作按钮。设置 `clearLabel` 后显示清除按钮，`clearDisabled` 控制是否禁用。父组件通过 Vue 的 `clear` 事件或 React 的 `onClear` 回调更新选择。
+
 ## Pagination
 
 - **适用**：已知总页数的数据分页；无限滚动不使用。

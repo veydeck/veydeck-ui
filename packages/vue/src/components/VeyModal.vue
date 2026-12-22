@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { activateModalLifecycle } from "../internal/modal-lifecycle";
 defineOptions({
@@ -14,7 +12,6 @@ defineOptions({
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 是否可见 */
   visible: boolean;
   /** 标题 */
@@ -33,7 +30,6 @@ const locale = useVeyLocale();
 const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   type: "primary",
 });
 
@@ -60,7 +56,6 @@ watch(
   { immediate: true },
 );
 onBeforeUnmount(() => deactivate?.());
-const vGlass = useGlass(() => props.glass, "surface");
 </script>
 
 <template>
@@ -74,7 +69,6 @@ const vGlass = useGlass(() => props.glass, "surface");
       >
         <div
           ref="cardRef"
-          v-glass
           class="vl-modal-card"
           role="alertdialog"
           aria-modal="true"
@@ -200,7 +194,7 @@ const vGlass = useGlass(() => props.glass, "surface");
   color: var(--vdl-text-on-danger);
 }
 .vl-modal-btn.is-danger:hover {
-  filter: brightness(1.1);
+  background-color: var(--vdl-danger-hover);
 }
 
 /* 过渡动画 */

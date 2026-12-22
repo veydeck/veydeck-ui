@@ -31,7 +31,13 @@ export const componentBehaviorMatrix = {
   VeyDescriptions: ["render", "layout"],
   VeyFormItem: ["label", "hint", "error", "associations"],
   VeyTabs: ["state", "change", "keyboard", "tab-semantics", "controlled"],
+  VeySidebar: ["slots", "scroll", "theme-switch"],
+  VeyToolbar: ["slots", "responsive", "theme-switch"],
   VeyMenu: [
+    "disabled",
+    "custom-content",
+    "count",
+    "icon",
     "state",
     "change",
     "keyboard",

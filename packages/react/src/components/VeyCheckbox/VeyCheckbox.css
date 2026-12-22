@@ -79,10 +79,6 @@
 .vl-checkbox.is-active .vl-checkbox-inner,
 .vl-checkbox.is-indeterminate .vl-checkbox-inner {
   border-color: var(--vdl-primary);
-}
-
-.vl-checkbox.is-active .vl-checkbox-inner[data-glass-mode="solid"],
-.vl-checkbox.is-indeterminate .vl-checkbox-inner[data-glass-mode="solid"] {
   background-color: var(--vdl-primary);
 }
 
@@ -104,6 +100,13 @@
 .vl-checkbox-original:focus-visible + .vl-checkbox-inner {
   box-shadow: var(--vdl-focus-ring);
   border-color: var(--vdl-primary);
+}
+
+@media (forced-colors: active) {
+  .vl-checkbox-original:focus-visible + .vl-checkbox-inner {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 .vl-checkbox-label {

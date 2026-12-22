@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import {
   ref,
   watch,
@@ -28,25 +26,21 @@ interface Option {
 const locale = useVeyLocale();
 const messages = computed(() => locale.value.messages);
 
-const props = withDefaults(
-  defineProps<{
-    glass?: VeyGlassValue;
-    /** 绑定值 */
-    modelValue: string | number | null;
-    /** 选项列表 */
-    options: Option[];
-    /** 占位符 */
-    placeholder?: string;
-    /** 是否禁用 */
-    disabled?: boolean;
-    id?: string;
-    name?: string;
-    ariaLabel?: string;
-    ariaLabelledby?: string;
-    ariaDescribedby?: string;
-  }>(),
-  { glass: undefined },
-);
+const props = defineProps<{
+  /** 绑定值 */
+  modelValue: string | number | null;
+  /** 选项列表 */
+  options: Option[];
+  /** 占位符 */
+  placeholder?: string;
+  /** 是否禁用 */
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  ariaDescribedby?: string;
+}>();
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string | number | null): void;
@@ -207,7 +201,6 @@ onUnmounted(() => {
   window.removeEventListener("resize", calculatePosition);
   window.removeEventListener("scroll", calculatePosition, true);
 });
-const vGlass = useGlass(() => props.glass, "input");
 </script>
 
 <template>
@@ -219,7 +212,6 @@ const vGlass = useGlass(() => props.glass, "input");
     <button
       :id="resolvedId"
       type="button"
-      v-glass
       class="vl-select-trigger"
       role="combobox"
       :disabled="disabled"
@@ -247,7 +239,6 @@ const vGlass = useGlass(() => props.glass, "input");
         <ul
           v-if="isOpen"
           ref="dropdownRef"
-          v-glass
           class="vl-select-options"
           :id="listboxId"
           role="listbox"

@@ -22,7 +22,11 @@ defineProps<Props>();
 <template>
   <div
     class="vl-loading-host"
-    :class="{ 'is-cover': cover, 'is-loading': loading }"
+    :class="{
+      'is-cover': cover,
+      'is-loading': loading,
+      'is-standalone': !$slots.default,
+    }"
     :aria-busy="loading"
   >
     <slot></slot>
@@ -60,7 +64,8 @@ defineProps<Props>();
   border-radius: var(--vdl-radius-md);
 }
 
-.vl-loading-host.is-loading {
+/* 独立提示预留空间，包裹已有内容时由内容决定高度。 */
+.vl-loading-host.is-standalone:not(.is-cover) {
   min-height: 120px;
 }
 
@@ -78,6 +83,8 @@ defineProps<Props>();
 }
 
 .vl-loading-mask {
+  container: loading-mask / size;
+  overflow: hidden;
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -86,7 +93,6 @@ defineProps<Props>();
   align-items: center;
   justify-content: center;
   z-index: 1;
-  backdrop-filter: blur(2px);
 }
 
 .vl-loading-spinner {
@@ -115,6 +121,17 @@ defineProps<Props>();
   color: var(--vdl-text-primary);
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* 较矮的区域只展示指示器，完整提示由 status 的无障碍名称提供。 */
+@container loading-mask (max-height: 80px) {
+  .vl-loading-spinner .vl-spinner {
+    width: min(24px, 80cqh);
+    height: min(24px, 80cqh);
+  }
+  .vl-loading-text {
+    display: none;
+  }
 }
 
 @keyframes rotate {

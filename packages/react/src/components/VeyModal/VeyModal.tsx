@@ -2,8 +2,6 @@ import { useVeyLocale } from "../../locale";
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { activateModalLifecycle } from "../../internal/modal-lifecycle";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyModal.css";
 
 export interface VeyModalProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -23,8 +21,6 @@ export interface VeyModalProps extends React.HTMLAttributes<HTMLDivElement> {
   onConfirm?: () => void;
   /** 取消回调 */
   onCancel?: () => void;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 export const VeyModal: React.FC<VeyModalProps> = ({
@@ -36,13 +32,12 @@ export const VeyModal: React.FC<VeyModalProps> = ({
   type = "primary",
   onConfirm,
   onCancel,
-  glass,
   className = "",
   ...rest
 }) => {
   const { messages } = useVeyLocale();
   const cardRef = useRef<HTMLDivElement>(null);
-  const glassRef = useGlass<HTMLDivElement>(glass, "surface");
+
   const titleId = useId();
   useEffect(() => {
     if (!visible || !cardRef.current) return;
@@ -64,10 +59,7 @@ export const VeyModal: React.FC<VeyModalProps> = ({
       {...rest}
     >
       <div
-        ref={(node) => {
-          cardRef.current = node;
-          glassRef(node);
-        }}
+        ref={cardRef}
         className="vl-modal-card"
         role="alertdialog"
         aria-modal="true"

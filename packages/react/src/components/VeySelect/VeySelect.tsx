@@ -10,8 +10,6 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { computeFloatingPosition } from "../../internal/floating-position";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeySelect.css";
 
 export interface VeySelectOption {
@@ -53,8 +51,6 @@ export interface VeySelectProps extends Omit<
   onDropdownReachBottom?: (event: React.UIEvent<HTMLUListElement>) => void;
   /** 下拉列表底部内容 */
   dropdownFooter?: React.ReactNode;
-  /** 液态玻璃材质配置 */
-  glass?: VeyGlassValue;
 }
 
 const SCROLL_BOTTOM_THRESHOLD = 24;
@@ -74,7 +70,6 @@ export const VeySelect: React.FC<VeySelectProps> = ({
   onDropdownScroll,
   onDropdownReachBottom,
   dropdownFooter,
-  glass,
   className = "",
   ...rest
 }) => {
@@ -88,8 +83,7 @@ export const VeySelect: React.FC<VeySelectProps> = ({
   });
   const selectRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLUListElement>(null);
-  const triggerGlassRef = useGlass<HTMLButtonElement>(glass, "input");
-  const dropdownGlassRef = useGlass<HTMLUListElement>(glass, "input");
+
   const [activeIndex, setActiveIndex] = useState(-1);
   const generatedId = useId();
   const resolvedId = id ?? generatedId;
@@ -235,7 +229,6 @@ export const VeySelect: React.FC<VeySelectProps> = ({
       {...rest}
     >
       <button
-        ref={triggerGlassRef}
         id={resolvedId}
         type="button"
         className="vl-select-trigger"
@@ -265,10 +258,7 @@ export const VeySelect: React.FC<VeySelectProps> = ({
       {isOpen &&
         createPortal(
           <ul
-            ref={(node) => {
-              dropdownRef.current = node;
-              dropdownGlassRef(node);
-            }}
+            ref={dropdownRef}
             id={listboxId}
             role="listbox"
             className="vl-select-options"

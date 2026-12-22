@@ -1,0 +1,31 @@
+.vl-sidebar {
+  background: var(--vdl-bg-panel);
+  border: 1px solid var(--vdl-border-default);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--vdl-space-3);
+  padding: var(--vdl-space-3);
+  border-radius: var(--vdl-radius-lg);
+  color: var(--vdl-text-primary);
+}
+.vl-sidebar-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: var(--vdl-space-4);
+}
+.vl-sidebar-body > * {
+  flex-shrink: 0;
+}
+.vl-sidebar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vdl-space-2);
+}

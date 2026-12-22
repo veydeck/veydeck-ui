@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useVeyLocale } from "../locale";
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import { computed, ref, useId } from "vue";
 import VeyIcon from "./VeyIcon.vue";
 
@@ -11,7 +9,6 @@ import VeyIcon from "./VeyIcon.vue";
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 绑定值 */
   modelValue: string | number | null;
   /** 输入类型 */
@@ -48,7 +45,6 @@ const locale = useVeyLocale();
 const messages = computed(() => locale.value.messages);
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   type: "text",
   disabled: false,
   readonly: false,
@@ -101,7 +97,6 @@ const inputType = computed(() => {
   }
   return props.type;
 });
-const vGlass = useGlass(() => props.glass, "input");
 </script>
 
 <template>
@@ -111,7 +106,6 @@ const vGlass = useGlass(() => props.glass, "input");
   >
     <template v-if="type === 'textarea'">
       <textarea
-        v-glass
         class="vl-textarea"
         :id="resolvedId"
         :name="name"
@@ -132,7 +126,7 @@ const vGlass = useGlass(() => props.glass, "input");
       ></textarea>
     </template>
     <template v-else>
-      <div v-glass class="vl-input-inner-wrapper">
+      <div class="vl-input-inner-wrapper">
         <input
           class="vl-input"
           :id="resolvedId"

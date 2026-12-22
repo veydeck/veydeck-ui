@@ -1,6 +1,6 @@
 {
   "name": "@veydeck/tokens",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "description": "Veydeck Design Language Theme CSS Tokens",
   "license": "MIT",
   "type": "module",
@@ -9,12 +9,7 @@
   "exports": {
     ".": "./dist/index.css",
     "./index.css": "./dist/index.css",
-    "./glass.css": "./dist/glass.css",
-    "./scrollbar.css": "./dist/scrollbar.css",
-    "./glass": {
-      "types": "./dist/glass.d.ts",
-      "import": "./dist/glass.js"
-    }
+    "./scrollbar.css": "./dist/scrollbar.css"
   },
   "files": [
     "dist",

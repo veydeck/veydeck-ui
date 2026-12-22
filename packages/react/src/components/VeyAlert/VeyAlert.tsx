@@ -1,7 +1,5 @@
 import { useVeyLocale } from "../../locale";
 import React, { useState } from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
 import "./VeyAlert.css";
 
@@ -22,7 +20,6 @@ export interface VeyAlertProps extends React.HTMLAttributes<HTMLDivElement> {
   closeLabel?: string;
   /** 子元素，将作为 description 渲染 */
   children?: React.ReactNode;
-  glass?: VeyGlassValue;
 }
 
 export const VeyAlert: React.FC<VeyAlertProps> = ({
@@ -35,11 +32,10 @@ export const VeyAlert: React.FC<VeyAlertProps> = ({
   closeLabel,
   className = "",
   children,
-  glass,
   ...rest
 }) => {
   const { messages } = useVeyLocale();
-  const glassRef = useGlass<HTMLDivElement>(glass, "surface");
+
   const [visible, setVisible] = useState(true);
 
   if (!visible) return null;
@@ -58,7 +54,6 @@ export const VeyAlert: React.FC<VeyAlertProps> = ({
 
   return (
     <div
-      ref={glassRef}
       className={`vl-alert is-${type} ${className}`.trim()}
       role="alert"
       {...rest}

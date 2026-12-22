@@ -1,3 +1,4 @@
+import { pages, menuDemo, statuses } from "../../playground-shared/menu-demo";
 import { useState, useEffect } from "react";
 import {
   VeyButton,
@@ -19,6 +20,8 @@ import {
   VeyFormItem,
   VeyTabs,
   VeyMenu,
+  VeySidebar,
+  VeyToolbar,
   VeyActionMenu,
   VeyDialog,
   VeyDrawer,
@@ -67,12 +70,25 @@ function DemoSection({
     </section>
   );
 }
+/** 每个按钮独立计时，卸载时取消尚未完成的示例。 */
+function useButtonDemo() {
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(() => setLoading(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+  return [loading, () => setLoading(true)] as const;
+}
+
 function App() {
   const [activeAnchor, setActiveAnchor] = useState<string>(components[0].id);
   const [textVal, setTextVal] = useState("Hello Veydeck UI");
   const [switchVal, setSwitchVal] = useState(true);
   const [checkboxVal, setCheckboxVal] = useState(false);
   const [loadingVal, setLoadingVal] = useState(false);
+  const [textBusy, startTextDemo] = useButtonDemo();
+  const [iconBusy, startIconDemo] = useButtonDemo();
 
   // Dialog / Drawer / Modal trigger states
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -169,26 +185,13 @@ function App() {
   };
 
   // Menu active state & categories
-  const [activeMenu, setActiveMenu] = useState("item1");
-  const menuItems = [
-    {
-      key: "group1",
-      label: "核心资源",
-      children: [
-        { key: "item1", label: "容器管理" },
-        { key: "item2", label: "镜像仓库" },
-      ],
-    },
-    {
-      key: "group2",
-      label: "高级功能",
-      children: [
-        { key: "item3", label: "负载均衡" },
-        { key: "item4", label: "审计日志" },
-      ],
-    },
-  ];
-
+  const [activeMenu, setActiveMenu] = useState("catalog");
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [listSettingsOpen, setListSettingsOpen] = useState(false);
+  const [compactRows, setCompactRows] = useState(false);
+  const demo = menuDemo(activeMenu, category, query, status);
   // Descriptions items & mock data
   const descItems = [
     { label: "服务名称", value: "Security Core Services" },
@@ -360,8 +363,22 @@ function App() {
               <VeyButton type="primary" disabled>
                 禁用按钮
               </VeyButton>
-              <VeyButton type="primary" loading>
-                加载中
+              <VeyButton
+                type="primary"
+                data-ui="demo-next"
+                loading={textBusy}
+                onClick={startTextDemo}
+              >
+                下一步
+              </VeyButton>
+              <VeyButton
+                data-ui="demo-refresh"
+                aria-label="刷新"
+                title="刷新"
+                loading={iconBusy}
+                onClick={startIconDemo}
+              >
+                <VeyIcon name="refresh" size={16} />
               </VeyButton>
             </div>
             <div className="row">
@@ -582,7 +599,7 @@ function App() {
             <div className="row">
               {" "}
               <VeyCard style={{ width: "320px" }} header="加载中遮罩">
-                <VeyLoading loading={loadingVal} text="正在拼命加载中...">
+                <VeyLoading loading={loadingVal} text="正在加载…">
                   <div style={{ padding: "40px 20px", textAlign: "center" }}>
                     <p>点击下方按钮体验局部 Loading 遮罩</p>
                     <VeyButton
@@ -788,23 +805,96 @@ function App() {
             </div>
           </DemoSection>
           <DemoSection slug="menu">
-            <div
-              style={{
-                width: "200px",
-                flexShrink: 0,
-                backgroundColor: "var(--vdl-bg-panel)",
-                border: "1px solid var(--vdl-border-default)",
-                borderRadius: "var(--vdl-radius-md)",
-                padding: "12px",
-              }}
-            >
-              <VeyMenu
-                data-ui="qa-menu"
-                value={activeMenu}
-                onChange={setActiveMenu}
-                items={menuItems}
-              />
+            <div className="layout-demo">
+              <VeySidebar
+                aria-label="套件中心"
+                footer={
+                  <VeyButton
+                    aria-label="列表设置"
+                    title="列表设置"
+                    onClick={() => setListSettingsOpen(true)}
+                  >
+                    <VeyIcon name="settings" size={16} />
+                  </VeyButton>
+                }
+              >
+                <VeyMenu
+                  ariaLabel="页面"
+                  data-ui="qa-menu"
+                  value={activeMenu}
+                  onChange={setActiveMenu}
+                  items={pages}
+                />
+                <VeyMenu
+                  ariaLabel="分类"
+                  data-ui="qa-categories"
+                  value={category}
+                  onChange={setCategory}
+                  items={demo.groups}
+                />
+              </VeySidebar>
+              <div
+                className={
+                  compactRows
+                    ? "layout-demo-main is-compact"
+                    : "layout-demo-main"
+                }
+              >
+                <VeyToolbar
+                  aria-label="筛选套件"
+                  search={
+                    <VeyInput
+                      value={query}
+                      onChange={setQuery}
+                      ariaLabel="搜索套件"
+                      placeholder="搜索套件"
+                    />
+                  }
+                  filters={
+                    <VeySelect
+                      value={status}
+                      ariaLabel="套件状态"
+                      options={statuses}
+                      onChange={(value) => setStatus(String(value))}
+                    />
+                  }
+                  actions={
+                    <VeyButton
+                      onClick={() => {
+                        setQuery("");
+                        setStatus("all");
+                        setCategory("all");
+                      }}
+                    >
+                      重置筛选
+                    </VeyButton>
+                  }
+                />
+                {demo.results.map((suite) => (
+                  <div key={suite.name} className="layout-demo-result">
+                    <span>{suite.name}</span>
+                    <small>
+                      {suite.status === "installed" ? "已安装" : "可安装"}
+                    </small>
+                  </div>
+                ))}
+                {!demo.results.length && (
+                  <VeyEmpty description="没有匹配的套件" />
+                )}
+              </div>
             </div>
+            <VeyDialog
+              title="列表设置"
+              visible={listSettingsOpen}
+              width="360px"
+              onClose={() => setListSettingsOpen(false)}
+            >
+              <VeySwitch
+                value={compactRows}
+                onChange={setCompactRows}
+                activeText="紧凑行距"
+              />
+            </VeyDialog>
           </DemoSection>
           <DemoSection slug="descriptions">
             <VeyDescriptions

@@ -1,6 +1,4 @@
 import React from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import "./VeyCard.css";
 
 export interface VeyCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -16,7 +14,6 @@ export interface VeyCardProps extends React.HTMLAttributes<HTMLDivElement> {
   header?: React.ReactNode;
   /** 子元素，卡片内容 */
   children?: React.ReactNode;
-  glass?: VeyGlassValue;
 }
 
 export const VeyCard: React.FC<VeyCardProps> = ({
@@ -27,13 +24,10 @@ export const VeyCard: React.FC<VeyCardProps> = ({
   header,
   className = "",
   children,
-  glass,
   ...rest
 }) => {
-  const glassRef = useGlass<HTMLDivElement>(glass, "surface");
   return (
     <div
-      ref={glassRef}
       className={`vl-card is-shadow-${shadow} ${
         fullHeight ? "is-full-height" : ""
       } ${className}`.trim()}

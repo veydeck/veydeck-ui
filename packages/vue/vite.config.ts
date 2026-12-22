@@ -20,13 +20,7 @@ export default defineConfig({
       cssFileName: "style",
     },
     rollupOptions: {
-      external: [
-        "vue",
-        "@veydeck/icons",
-        "@veydeck/locale",
-        "@veydeck/tokens",
-        "@veydeck/tokens/glass",
-      ],
+      external: ["vue", "@veydeck/icons", "@veydeck/locale", "@veydeck/tokens"],
     },
     emptyOutDir: true,
   },

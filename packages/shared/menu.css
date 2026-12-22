@@ -17,7 +17,7 @@
   padding: 0 var(--vdl-space-2);
   font-size: var(--vdl-font-caption);
   font-weight: 700;
-  color: var(--vdl-text-muted);
+  color: var(--vdl-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -33,19 +33,25 @@
 
 .vl-menu-item {
   height: 38px;
-  padding: 0 var(--vdl-space-4);
   display: flex;
   align-items: center;
   border-radius: var(--vdl-radius-md);
   color: var(--vdl-text-secondary);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
   position: relative;
 }
 .vl-menu-item-button {
   width: 100%;
   height: 100%;
-  padding: 0;
+  display: flex;
+  gap: var(--vdl-space-2);
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 var(--vdl-space-3) 0 var(--vdl-space-4);
   border: 0;
   background: transparent;
   color: inherit;
@@ -54,24 +60,25 @@
   font: inherit;
 }
 .vl-menu-item-button:focus-visible {
-  outline: none;
-  box-shadow: var(--vdl-focus-ring);
+  outline: 2px solid var(--vdl-primary);
+  outline-offset: -2px;
   border-radius: var(--vdl-radius-md);
 }
 
-.vl-menu-item:hover {
+.vl-menu-item:not(.is-disabled, .is-active):hover {
   background-color: var(--vdl-bg-hover);
   color: var(--vdl-text-primary);
 }
 
 .vl-menu-item.is-active {
   background-color: var(--vdl-bg-active);
-  color: var(--vdl-primary);
+  color: color-mix(in srgb, var(--vdl-primary) 75%, var(--vdl-text-primary));
   font-weight: 600;
 }
 
 .vl-menu-item.is-active::before {
   content: "";
+  pointer-events: none;
   position: absolute;
   left: 6px;
   top: 8px;
@@ -82,5 +89,23 @@
 }
 
 .vl-menu-item-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--vdl-font-body);
+}
+
+.vl-menu-item-icon,
+.vl-menu-item-count {
+  flex: none;
+}
+.vl-menu-item-count {
+  margin-inline-start: auto;
+  font-size: var(--vdl-font-caption);
+  font-variant-numeric: tabular-nums;
+}
+.vl-menu-item.is-disabled {
+  color: var(--vdl-text-muted);
+  cursor: not-allowed;
+  opacity: 0.8;
 }

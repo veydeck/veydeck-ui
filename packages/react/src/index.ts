@@ -1,18 +1,3 @@
-export {
-  resolveGlass,
-  type ResolvedGlass,
-  type VeyGlassMode,
-  type VeyGlassOptions,
-  type VeyGlassProfile,
-  type VeyGlassValue,
-} from "./glass";
-
-export { VeyGlassProvider } from "./components/VeyGlassProvider/VeyGlassProvider";
-export type { VeyGlassProviderProps } from "./components/VeyGlassProvider/VeyGlassProvider";
-
-export { VeyGlassSurface } from "./components/VeyGlassSurface/VeyGlassSurface";
-export type { VeyGlassSurfaceProps } from "./components/VeyGlassSurface/VeyGlassSurface";
-
 export { VeyIcon } from "./components/VeyIcon/VeyIcon";
 export type { VeyIconProps } from "./components/VeyIcon/VeyIcon";
 
@@ -52,6 +37,14 @@ export type { VeyBreadcrumbItemProps } from "./components/VeyBreadcrumbItem/VeyB
 export { VeyInput } from "./components/VeyInput/VeyInput";
 export type { VeyInputProps } from "./components/VeyInput/VeyInput";
 
+export {
+  VeySidebar,
+  type VeySidebarProps,
+} from "./components/VeySidebar/VeySidebar";
+export {
+  VeyToolbar,
+  type VeyToolbarProps,
+} from "./components/VeyToolbar/VeyToolbar";
 export { VeyMenu } from "./components/VeyMenu/VeyMenu";
 export type {
   VeyMenuProps,

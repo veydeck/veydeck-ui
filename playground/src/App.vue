@@ -21,6 +21,8 @@ import {
   VeyFormItem,
   VeyTabs,
   VeyMenu,
+  VeySidebar,
+  VeyToolbar,
   VeyActionMenu,
   VeyDialog,
   VeyDrawer,
@@ -34,6 +36,7 @@ import {
 } from "@veydeck/vue";
 
 import DemoSection from "./DemoSection.vue";
+import { pages, menuDemo, statuses } from "../../playground-shared/menu-demo";
 import { components, observeCatalog } from "../../playground-shared/catalog";
 import { version } from "../../packages/vue/package.json";
 import {
@@ -55,6 +58,22 @@ const textVal = ref("Hello Veydeck UI");
 const switchVal = ref(true);
 const checkboxVal = ref(false);
 const loadingVal = ref(false);
+/** 每个示例独立计时，页面卸载时清理定时器。 */
+function useButtonDemo() {
+  const loading = ref(false);
+  let timer: number | undefined;
+  onBeforeUnmount(() => window.clearTimeout(timer));
+  function start() {
+    if (loading.value) return;
+    loading.value = true;
+    timer = window.setTimeout(() => {
+      loading.value = false;
+    }, 2000);
+  }
+  return [loading, start] as const;
+}
+const [textBusy, startTextDemo] = useButtonDemo();
+const [iconBusy, startIconDemo] = useButtonDemo();
 
 // Dialog / Drawer / Modal trigger states
 const dialogVisible = ref(false);
@@ -151,26 +170,15 @@ const requestExamples: Record<string, string> = {
 };
 
 // Menu active state & categories
-const activeMenu = ref("item1");
-const menuItems = [
-  {
-    key: "group1",
-    label: "核心资源",
-    children: [
-      { key: "item1", label: "容器管理" },
-      { key: "item2", label: "镜像仓库" },
-    ],
-  },
-  {
-    key: "group2",
-    label: "高级功能",
-    children: [
-      { key: "item3", label: "负载均衡" },
-      { key: "item4", label: "审计日志" },
-    ],
-  },
-];
-
+const activeMenu = ref("catalog"),
+  category = ref("all"),
+  query = ref(""),
+  status = ref("all"),
+  listSettingsOpen = ref(false),
+  compactRows = ref(false);
+const demo = computed(() =>
+  menuDemo(activeMenu.value, category.value, query.value, status.value),
+);
 // Descriptions items & mock data
 const descItems = [
   { label: "服务名称", value: "Security Core Services" },
@@ -330,7 +338,21 @@ function toggleTheme() {
             <VeyButton type="primary">默认按钮</VeyButton>
             <VeyButton type="primary" size="large">大型按钮</VeyButton>
             <VeyButton type="primary" disabled>禁用按钮</VeyButton>
-            <VeyButton type="primary" loading>加载中</VeyButton>
+            <VeyButton
+              type="primary"
+              data-ui="demo-next"
+              :loading="textBusy"
+              @click="startTextDemo"
+              >下一步</VeyButton
+            >
+            <VeyButton
+              data-ui="demo-refresh"
+              aria-label="刷新"
+              title="刷新"
+              :loading="iconBusy"
+              @click="startIconDemo"
+              ><VeyIcon name="refresh" :size="16"
+            /></VeyButton>
           </div>
           <div class="row">
             <VeySplitButton
@@ -515,7 +537,7 @@ function toggleTheme() {
           <div class="row">
             <VeyCard style="width: 320px">
               <template #header>加载中遮罩</template>
-              <VeyLoading :loading="loadingVal" text="正在拼命加载中...">
+              <VeyLoading :loading="loadingVal" text="正在加载…">
                 <div style="padding: 40px 20px; text-align: center">
                   <p>点击下方按钮体验局部 Loading 遮罩</p>
                   <VeyButton
@@ -700,22 +722,80 @@ function toggleTheme() {
           </div>
         </DemoSection>
         <DemoSection slug="menu">
-          <div
-            style="
-              width: 200px;
-              flex-shrink: 0;
-              background-color: var(--vdl-bg-panel);
-              border: 1px solid var(--vdl-border-default);
-              border-radius: var(--vdl-radius-md);
-              padding: 12px;
-            "
-          >
-            <VeyMenu
-              data-ui="qa-menu"
-              v-model="activeMenu"
-              :items="menuItems"
-            />
+          <div class="layout-demo">
+            <VeySidebar aria-label="套件中心">
+              <VeyMenu
+                aria-label="页面"
+                data-ui="qa-menu"
+                v-model="activeMenu"
+                :items="pages"
+              />
+              <VeyMenu
+                aria-label="分类"
+                data-ui="qa-categories"
+                v-model="category"
+                :items="demo.groups"
+              />
+              <template #footer
+                ><VeyButton
+                  aria-label="列表设置"
+                  title="列表设置"
+                  @click="listSettingsOpen = true"
+                  ><VeyIcon name="settings" :size="16" /></VeyButton
+              ></template>
+            </VeySidebar>
+            <div
+              class="layout-demo-main"
+              :class="{ 'is-compact': compactRows }"
+            >
+              <VeyToolbar aria-label="筛选套件">
+                <template #search
+                  ><VeyInput
+                    v-model="query"
+                    aria-label="搜索套件"
+                    placeholder="搜索套件"
+                /></template>
+                <template #filters
+                  ><VeySelect
+                    v-model="status"
+                    aria-label="套件状态"
+                    :options="statuses"
+                /></template>
+                <template #actions
+                  ><VeyButton
+                    @click="
+                      query = '';
+                      status = 'all';
+                      category = 'all';
+                    "
+                    >重置筛选</VeyButton
+                  ></template
+                >
+              </VeyToolbar>
+              <div
+                v-for="suite in demo.results"
+                :key="suite.name"
+                class="layout-demo-result"
+              >
+                <span>{{ suite.name }}</span
+                ><small>{{
+                  suite.status === "installed" ? "已安装" : "可安装"
+                }}</small>
+              </div>
+              <VeyEmpty
+                v-if="!demo.results.length"
+                description="没有匹配的套件"
+              />
+            </div>
           </div>
+          <VeyDialog
+            title="列表设置"
+            :visible="listSettingsOpen"
+            width="360px"
+            @close="listSettingsOpen = false"
+          >
+            <VeySwitch v-model="compactRows" active-text="紧凑行距" />
+          </VeyDialog>
         </DemoSection>
         <DemoSection slug="descriptions">
           <VeyDescriptions

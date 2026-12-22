@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 import {
   computed,
   nextTick,
@@ -35,7 +33,6 @@ interface ShortcutOption {
 }
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 绑定的时间范围，使用 Unix epoch milliseconds。 */
   modelValue: DateTimeRangeValue;
   /** 占位文案 */
@@ -67,7 +64,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   disabled: false,
 });
 
@@ -396,7 +392,6 @@ onUpdated(() => {
 });
 
 onBeforeUnmount(closePanel);
-const vGlass = useGlass(() => props.glass, "input");
 </script>
 
 <template>
@@ -404,7 +399,6 @@ const vGlass = useGlass(() => props.glass, "input");
     <button
       ref="triggerRef"
       type="button"
-      v-glass
       class="range-trigger"
       :class="{ 'is-placeholder': isPlaceholder }"
       :disabled="disabled"
@@ -416,7 +410,6 @@ const vGlass = useGlass(() => props.glass, "input");
     <Teleport v-if="isOpen" to="body">
       <div
         ref="panelRef"
-        v-glass
         class="range-panel"
         :style="panelStyle"
         :data-placement="panelPlacement"
@@ -715,7 +708,7 @@ const vGlass = useGlass(() => props.glass, "input");
 
 .boundary-button.is-active {
   border-color: var(--vdl-border-brand);
-  box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.16);
+  box-shadow: inset 0 0 0 1px var(--vdl-border-brand);
 }
 
 .calendar-header {
@@ -778,7 +771,7 @@ const vGlass = useGlass(() => props.glass, "input");
 }
 
 .day-button.is-in-range {
-  background: rgba(0, 200, 255, 0.08);
+  background: var(--vdl-bg-active);
 }
 
 .day-button.is-selected-start,

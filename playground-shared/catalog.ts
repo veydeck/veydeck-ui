@@ -3,7 +3,7 @@ export const components = [
     id: "button",
     name: "Button",
     label: "按钮",
-    description: "触发操作，支持不同类型、尺寸、加载状态和分组操作。",
+    description: "点击「下一步」或刷新按钮，体验持续 2 秒的加载状态。",
   },
   {
     id: "input",
@@ -93,7 +93,8 @@ export const components = [
     id: "menu",
     name: "Menu",
     label: "菜单",
-    description: "按功能分组导航，选择菜单项查看选中状态。",
+    description:
+      "组合 Menu、Sidebar 和 Toolbar，独立选择页面与分类，搜索套件并在列表设置中调整行距。",
   },
   {
     id: "descriptions",

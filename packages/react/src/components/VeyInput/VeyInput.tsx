@@ -1,7 +1,5 @@
 import { useVeyLocale } from "../../locale";
 import React, { useId, useState } from "react";
-import type { VeyGlassValue } from "../../glass";
-import { useGlass } from "../../internal/use-glass";
 import { VeyIcon } from "../VeyIcon/VeyIcon";
 import "./VeyInput.css";
 
@@ -50,7 +48,6 @@ export interface VeyInputProps<
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
-  glass?: VeyGlassValue;
   /** focus 事件 */
   onFocus?: React.FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   /** blur 事件 */
@@ -79,15 +76,11 @@ export function VeyInput<T extends string | number | null = string>({
   ariaLabel,
   ariaLabelledby,
   ariaDescribedby,
-  glass,
   className = "",
   ...rest
 }: VeyInputProps<T>) {
   const { messages } = useVeyLocale();
-  const glassRef = useGlass<HTMLDivElement | HTMLTextAreaElement>(
-    glass,
-    "input",
-  );
+
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const generatedId = useId();
   const resolvedId = id ?? generatedId;
@@ -121,7 +114,6 @@ export function VeyInput<T extends string | number | null = string>({
     >
       {type === "textarea" ? (
         <textarea
-          ref={glassRef}
           className="vl-textarea"
           id={resolvedId}
           name={name}
@@ -140,7 +132,7 @@ export function VeyInput<T extends string | number | null = string>({
           aria-invalid={invalid || undefined}
         />
       ) : (
-        <div ref={glassRef} className="vl-input-inner-wrapper">
+        <div className="vl-input-inner-wrapper">
           <input
             className="vl-input"
             id={resolvedId}

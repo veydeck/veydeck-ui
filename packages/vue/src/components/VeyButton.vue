@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import type { VeyGlassValue } from "../glass";
-import { useGlass } from "../internal/use-glass";
 /**
  * @file VeyButton.vue
  * @description Veydeck 平台自研按钮组件，严格遵循 VDL 设计规范。
  */
 
 interface Props {
-  glass?: VeyGlassValue;
   /** 按钮类型 */
   type?: "primary" | "secondary" | "danger" | "warning" | "info";
   /** 按钮尺寸 */
@@ -19,7 +16,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  glass: undefined,
   type: "secondary",
   size: "default",
   disabled: false,
@@ -30,15 +26,15 @@ const emit = defineEmits<{
   (e: "click", event: MouseEvent): void;
 }>();
 
+/** 防止程序派发的点击绕过原生禁用状态。 */
 function handleClick(event: MouseEvent) {
+  if (props.disabled || props.loading) return;
   emit("click", event);
 }
-const vGlass = useGlass(() => props.glass, "control");
 </script>
 
 <template>
   <button
-    v-glass
     class="vl-button"
     :class="[
       `vl-button--${type}`,
@@ -46,10 +42,11 @@ const vGlass = useGlass(() => props.glass, "control");
       { 'is-loading': loading },
     ]"
     :disabled="disabled || loading"
+    :aria-busy="loading"
     type="button"
     @click="handleClick"
   >
-    <span v-if="loading" class="vl-button-loading-icon">
+    <span v-if="loading" class="vl-button-loading-icon" aria-hidden="true">
       <svg class="vl-spinner" viewBox="0 0 50 50">
         <circle
           class="path"
@@ -84,7 +81,16 @@ const vGlass = useGlass(() => props.glass, "control");
   font-family: var(--vdl-font-family);
 }
 
-.vl-button:disabled {
+.vl-button:focus-visible {
+  outline: 2px solid var(--vdl-primary);
+  outline-offset: 2px;
+}
+
+.vl-button.is-loading {
+  cursor: progress;
+}
+
+.vl-button:disabled:not(.is-loading) {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -120,7 +126,6 @@ const vGlass = useGlass(() => props.glass, "control");
 .vl-button--primary:not(:disabled):hover {
   background-color: var(--vdl-primary-hover);
   border-color: var(--vdl-primary-hover);
-  box-shadow: 0 4px 12px rgba(0, 200, 255, 0.25);
 }
 .vl-button--primary:not(:disabled):active {
   background-color: var(--vdl-primary-active);
@@ -144,8 +149,8 @@ const vGlass = useGlass(() => props.glass, "control");
   color: var(--vdl-text-on-danger);
 }
 .vl-button--danger:not(:disabled):hover {
-  opacity: 0.9;
-  filter: brightness(1.1);
+  border-color: var(--vdl-danger-hover);
+  background-color: var(--vdl-danger-hover);
 }
 
 .vl-button--warning {
@@ -155,20 +160,32 @@ const vGlass = useGlass(() => props.glass, "control");
 }
 
 .vl-button--info {
-  background-color: rgba(145, 162, 184, 0.1);
-  border-color: rgba(145, 162, 184, 0.2);
+  background-color: var(--vdl-bg-muted);
+  border-color: var(--vdl-border-default);
   color: var(--vdl-text-muted);
 }
 .vl-button--info:not(:disabled):hover {
-  background-color: rgba(145, 162, 184, 0.2);
+  background-color: var(--vdl-bg-hover);
   color: var(--vdl-text-secondary);
 }
 
-/* 加载动画 */
-.vl-button-loading-icon {
-  margin-right: 8px;
-  display: flex;
+/* 避免行内图标受文字基线影响而偏离按钮中心。 */
+.vl-button-content {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+}
+
+/* 保留内容的固有尺寸和无障碍名称，指示器不参与排版。 */
+.vl-button.is-loading > .vl-button-content {
+  opacity: 0;
+}
+.vl-button-loading-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
 .vl-spinner {

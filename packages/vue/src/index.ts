@@ -15,6 +15,9 @@ import VeyTooltip from "./components/VeyTooltip.vue";
 import VeyDescriptions from "./components/VeyDescriptions.vue";
 import VeyFormItem from "./components/VeyFormItem.vue";
 import VeyTabs from "./components/VeyTabs.vue";
+import VeySidebar from "./components/VeySidebar.vue";
+import VeyToolbar from "./components/VeyToolbar.vue";
+export type { MenuItem, MenuCategory } from "./components/VeyMenu.vue";
 import VeyMenu from "./components/VeyMenu.vue";
 import VeyActionMenu from "./components/VeyActionMenu.vue";
 import VeySplitButton from "./components/VeySplitButton.vue";
@@ -26,7 +29,6 @@ import VeySelect from "./components/VeySelect.vue";
 import VeyTable from "./components/VeyTable.vue";
 import VeySelectionBar from "./components/VeySelectionBar.vue";
 import VeyDateTimeRangePicker from "./components/VeyDateTimeRangePicker.vue";
-import VeyGlassSurface from "./components/VeyGlassSurface.vue";
 
 export type { ToastItem } from "./components/VeyToast.vue";
 export type { VeyAction } from "./components/VeyActionMenu.vue";
@@ -52,6 +54,8 @@ export {
   VeyFormItem,
   VeyTabs,
   VeyMenu,
+  VeySidebar,
+  VeyToolbar,
   VeyActionMenu,
   VeySplitButton,
   VeyDialog,
@@ -62,16 +66,7 @@ export {
   VeyTable,
   VeySelectionBar,
   VeyDateTimeRangePicker,
-  VeyGlassSurface,
 };
-
-export { default as VeyGlassProvider } from "./components/VeyGlassProvider.vue";
-export type {
-  VeyGlassOptions,
-  VeyGlassValue,
-  VeyGlassMode,
-  VeyGlassProfile,
-} from "./glass";
 
 export { VeyLocaleProvider } from "./locale";
 export { zhCN, enUS } from "@veydeck/locale";

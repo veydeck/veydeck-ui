@@ -156,7 +156,7 @@
 
 .boundary-button.is-active {
   border-color: var(--vdl-border-brand);
-  box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.16);
+  box-shadow: inset 0 0 0 1px var(--vdl-border-brand);
 }
 
 .calendar-header {
@@ -219,7 +219,7 @@
 }
 
 .day-button.is-in-range {
-  background: rgba(0, 200, 255, 0.08);
+  background: var(--vdl-bg-active);
 }
 
 .day-button.is-selected-start,
