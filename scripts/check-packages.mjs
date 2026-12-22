@@ -22,6 +22,28 @@ const directories = selectedPackage
   ? [packageDirectories[selectedIndex]]
   : packageDirectories;
 
+/** 检查交付给消费方的入口、样式、类型和示例，历史发布记录保留原文。 */
+async function checkThemeContract(archive, files) {
+  const removed =
+    /veyglass|liquid[-_ ]?glass|glass(?:enabled|provider|surface|profile|options|mode|value)|(?:^|[./_:-])glass(?:[./_:-]|$)|\bglass\b|液态玻璃|液体玻璃|backdrop-filter\s*:|feDisplacementMap/i;
+  for (const file of files) {
+    if (removed.test(file)) throw new Error(`废弃的主题路径：${file}`);
+    if (
+      file === "CHANGELOG.md" ||
+      !/\.(?:[cm]?js|[cm]?ts|css|map|json|md|svg)$/i.test(file)
+    )
+      continue;
+    const { stdout } = await execFileAsync(
+      "tar",
+      ["-xOf", archive, `package/${file}`],
+      { maxBuffer: 16 * 1024 * 1024 },
+    );
+    const match = stdout.match(removed);
+    if (match)
+      throw new Error(`${file} 仍包含废弃的主题接口或样式：${match[0]}`);
+  }
+}
+
 try {
   for (const directory of directories) {
     const cwd = resolve(repositoryRoot, directory);
@@ -53,6 +75,7 @@ try {
         );
     }
     const files = result.files.map((file) => file.path);
+    await checkThemeContract(result.filename, files);
     const unexpected = files.filter(
       (file) =>
         file !== "package.json" &&

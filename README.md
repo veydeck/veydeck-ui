@@ -2,6 +2,12 @@
 
 `veydeck-ui` 是 Veydeck Design Language、通用图标、基础组件和套件集成 SDK 的工作区。主控、API 治理库和官方套件通过该仓库共享一致的视觉语言与交互基础。
 
+## 主题与接入
+
+组件使用浅色和深色两套纯色主题，默认浅色。主控保存用户选择，独立套件跟随系统，嵌入套件通过 [Suite SDK](./packages/suite-sdk/README.md) 接收主控配色。切换主题时更新文档根元素，保留当前窗口、表单和滚动位置。
+
+接入时先加载 [公共 Token](./packages/tokens/README.md)，再加载所用框架的组件样式。使用侧栏和工具栏前可先查看[共享组件契约](./docs/components/README.md)。
+
 ## 包结构
 
 | 包                   | 说明                                         |
