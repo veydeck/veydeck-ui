@@ -6,7 +6,7 @@
 import { isBrowser } from "./environment";
 import { normalizeLocale, resolveBrowserLocale } from "./locale";
 import { createMessage, isSuiteMessage, SUITE_MESSAGE_TYPES } from "./protocol";
-import { applyThemeToTarget, resolveThemeState } from "./theme";
+import { applyThemeToTarget, isThemePayload, resolveThemeState } from "./theme";
 import type {
   CreateSuiteBridgeOptions,
   SuiteBridge,
@@ -17,7 +17,6 @@ import type {
   SuiteNavigationPayload,
   SuiteNotificationPayload,
   SuiteReadyPayload,
-  SuiteThemePayload,
   SuiteThemeState,
   SuiteThemeSubscriber,
   SuiteWindowFocusPayload,
@@ -136,9 +135,14 @@ export function createSuiteBridge(
 
     const message = event.data;
     if (message.type === SUITE_MESSAGE_TYPES.hostThemeUpdate) {
-      setThemeState(
-        resolveThemeState(message.payload as SuiteThemePayload, "host"),
-      );
+      // 独立运行时跟随系统，嵌入后只允许指定的父窗口接管主题。
+      if (
+        !canPostToHost() ||
+        event.source !== parentWindow ||
+        !isThemePayload(message.payload)
+      )
+        return;
+      setThemeState(resolveThemeState(message.payload, "host"));
     }
 
     if (message.type === SUITE_MESSAGE_TYPES.hostLocaleUpdate) {

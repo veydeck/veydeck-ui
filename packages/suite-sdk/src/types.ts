@@ -62,18 +62,15 @@ export interface SuiteMessageError {
   details?: unknown;
 }
 
-export interface SuiteThemeState {
-  theme: SuiteThemeMode;
-  resolvedTheme: SuiteResolvedTheme;
-  glassEnabled: boolean;
-  source: SuiteThemeSource;
-}
-
+/** 主控传递用户的主题偏好和当前实际配色。 */
 export interface SuiteThemePayload {
   theme: SuiteThemeMode;
   resolvedTheme: SuiteResolvedTheme;
-  /** 主控 Liquid Glass 偏好；旧载荷缺省时按开启处理。 */
-  glassEnabled?: boolean;
+}
+
+/** 来源由套件端判定，不通过消息传输。 */
+export interface SuiteThemeState extends SuiteThemePayload {
+  source: SuiteThemeSource;
 }
 
 export interface SuiteLocaleState {

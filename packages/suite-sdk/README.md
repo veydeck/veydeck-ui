@@ -37,6 +37,8 @@ document.documentElement.dataset.theme;
 document.documentElement.style.colorScheme;
 ```
 
+独立运行时，套件跟随系统配色。嵌入后，首次收到父窗口的有效主题消息才改为跟随主控。订阅时立即返回当前快照，后续更新不会重建页面。设置 `applyTheme: false` 可只接收状态，由应用自行更新界面。
+
 如果需要监听主题变化：
 
 ```ts
@@ -123,7 +125,16 @@ bridge.sendTheme();
 bridge.sendLocale();
 ```
 
-主控收到 `suite:lifecycle:ready` 后会自动补发主题。套件声明 `locale` 能力时，主控也会补发语言。
+主控收到 `suite:lifecycle:ready` 后会自动补发主题。切换偏好或系统配色变化时，主控调用 `sendTheme()` 发送最新值。消息协议版本保持为 1。
+
+| 字段            | 取值                    | 含义                               |
+| --------------- | ----------------------- | ---------------------------------- |
+| `theme`         | `light`、`dark`、`auto` | 主控的主题偏好                     |
+| `resolvedTheme` | `light`、`dark`         | 实际使用的配色，自动模式由主控解析 |
+
+套件的 `getThemeSnapshot()` 和 `subscribeTheme()` 还提供 `source`，取值为 `system` 或 `host`。应用卸载时调用 `bridge.destroy()` 释放监听器和订阅。
+
+套件声明 `locale` 能力时，主控也会补发语言。
 
 ## 协议
 

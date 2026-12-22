@@ -12,7 +12,8 @@ import type {
   SuiteThemeState,
 } from "./types";
 
-export function resolveSystemTheme(): SuiteResolvedTheme {
+/** 独立运行或主控选择自动模式时，读取当前环境的配色。 */
+function resolveSystemTheme(): SuiteResolvedTheme {
   if (!isBrowser() || typeof window.matchMedia !== "function") {
     return "light";
   }
@@ -22,60 +23,43 @@ export function resolveSystemTheme(): SuiteResolvedTheme {
     : "light";
 }
 
-function isThemeMode(value: unknown): value is SuiteThemeMode {
-  return value === "light" || value === "dark" || value === "auto";
+/** 仅自动模式允许偏好与实际配色不同，拒绝无效消息接管系统主题。 */
+export function isThemePayload(value: unknown): value is SuiteThemePayload {
+  if (!value || typeof value !== "object") return false;
+  const { theme, resolvedTheme } = value as Partial<SuiteThemePayload>;
+  return (
+    (resolvedTheme === "light" || resolvedTheme === "dark") &&
+    (theme === "auto" || theme === resolvedTheme)
+  );
 }
 
+/** 主控传入自动模式时就地解析，显式提供配色时保留主控的解析结果。 */
 export function normalizeTheme(
   input: SuiteThemeMode | SuiteThemePayload,
 ): SuiteThemePayload {
   if (typeof input === "string") {
     return {
-      theme: isThemeMode(input) ? input : "auto",
+      theme: input,
       resolvedTheme: input === "auto" ? resolveSystemTheme() : input,
-      glassEnabled: true,
     };
   }
-
-  if (!input || typeof input !== "object") {
-    return {
-      theme: "auto",
-      resolvedTheme: resolveSystemTheme(),
-      glassEnabled: true,
-    };
-  }
-
-  return {
-    theme: isThemeMode(input.theme) ? input.theme : "auto",
-    resolvedTheme:
-      input.resolvedTheme === "dark" || input.resolvedTheme === "light"
-        ? input.resolvedTheme
-        : input.theme === "dark"
-          ? "dark"
-          : "light",
-    glassEnabled:
-      typeof input.glassEnabled === "boolean" ? input.glassEnabled : true,
-  };
+  return { theme: input.theme, resolvedTheme: input.resolvedTheme };
 }
 
+/** 只把主题字段写入快照，避免外部对象的附加属性进入订阅回调。 */
 export function resolveThemeState(
   input: SuiteThemeMode | SuiteThemePayload,
   source: SuiteThemeSource,
 ): SuiteThemeState {
-  const normalized = normalizeTheme(input);
-  return {
-    ...normalized,
-    glassEnabled: normalized.glassEnabled ?? true,
-    source,
-  };
+  return { ...normalizeTheme(input), source };
 }
 
+/** 同步组件样式和浏览器原生控件的配色，不重建页面。 */
 export function applyThemeToTarget(
   target: Document | HTMLElement,
   theme: SuiteThemeState,
 ) {
   const element = "documentElement" in target ? target.documentElement : target;
   element.dataset.theme = theme.resolvedTheme;
-  element.dataset.glass = theme.glassEnabled ? "enabled" : "disabled";
   element.style.colorScheme = theme.resolvedTheme;
 }
