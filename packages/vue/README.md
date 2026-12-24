@@ -61,6 +61,24 @@ const keyword = defineModel<string>({ default: "" });
 
 受控组件的 `modelValue` 为必填；变化通过 `update:modelValue` 和必要的 `change` 事件返回。Vue 模板继续使用 `readonly`、`maxlength`、`autocomplete`、`for` 和 `class` 等惯用名称，业务参数、默认值及配置对象字段与 React 契约保持一致。
 
+## 输入框自动填充
+
+`VeyInput` 默认在原生 `input` 和 `textarea` 上设置 `autocomplete="off"` 和 `data-bwignore="true"`，减少运维表单被误填的情况。浏览器和密码管理器可能忽略这些提示。若 Bitwarden 扩展提供“允许网站排除自动填充字段”设置，需开启该选项才能让扩展遵守 `data-bwignore`。
+
+升级后，需要密码管理器的登录表单应在用户名和密码字段上同时开启 `allow-autofill`。
+
+```vue
+<VeyInput v-model="username" allow-autofill autocomplete="username" />
+<VeyInput
+  v-model="password"
+  type="password"
+  allow-autofill
+  autocomplete="current-password"
+/>
+```
+
+开启后，组件移除 `data-bwignore`，并将原生 `autocomplete` 默认值改为 `on`。显式传入的 `autocomplete` 始终优先，只影响原生自动填充语义。单独设置它不会移除 Bitwarden 忽略标记。
+
 ## 组件范围
 
 - 操作：按钮、分裂按钮、操作菜单

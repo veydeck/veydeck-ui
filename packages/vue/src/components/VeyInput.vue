@@ -31,7 +31,9 @@ interface Props {
   max?: number | string;
   /** 步长 (仅 number 有效) */
   step?: number | string;
-  /** 自动填充属性 */
+  /** 允许密码管理器填充，默认关闭。 */
+  allowAutofill?: boolean;
+  /** 显式指定的原生自动填充语义优先于默认值。 */
   autocomplete?: string;
   id?: string;
   name?: string;
@@ -50,6 +52,7 @@ const props = withDefaults(defineProps<Props>(), {
   readonly: false,
   rows: 3,
   showPassword: false,
+  allowAutofill: false,
 });
 
 const emit = defineEmits<{
@@ -62,6 +65,12 @@ const emit = defineEmits<{
 const isPasswordVisible = ref(false);
 const generatedId = useId();
 const resolvedId = computed(() => props.id ?? generatedId);
+
+/** 原生控件共用同一策略，切换密码可见性时保留填充语义。 */
+const autofillAttrs = computed(() => ({
+  autocomplete: props.autocomplete ?? (props.allowAutofill ? "on" : "off"),
+  "data-bwignore": props.allowAutofill ? undefined : "true",
+}));
 
 function handleInput(event: Event) {
   const target = event.target as HTMLInputElement | HTMLTextAreaElement;
@@ -107,6 +116,7 @@ const inputType = computed(() => {
     <template v-if="type === 'textarea'">
       <textarea
         class="vl-textarea"
+        v-bind="autofillAttrs"
         :id="resolvedId"
         :name="name"
         :aria-label="ariaLabel"
@@ -144,7 +154,7 @@ const inputType = computed(() => {
           :min="min"
           :max="max"
           :step="step"
-          :autocomplete="autocomplete"
+          v-bind="autofillAttrs"
           @input="handleInput"
           @change="handleChange"
           @focus="emit('focus', $event)"

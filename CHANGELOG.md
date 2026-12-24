@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Vue 和 React 的 `VeyInput` 默认请求浏览器和 Bitwarden 跳过自动填充，减少运维表单误填。需要密码管理器的登录页升级后请在用户名和密码框上开启 `allowAutofill`（Vue 模板使用 `allow-autofill`）。
+
+## [0.2.0-beta.1] - 2026-12-22
+
 ### Added
 
 - 新增 `VeySidebar` 和 `VeyToolbar`，支持侧栏底部操作固定和工具栏窄窗口自动换行。

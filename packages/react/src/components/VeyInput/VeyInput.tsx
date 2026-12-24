@@ -38,7 +38,9 @@ export interface VeyInputProps<
   max?: number | string;
   /** 步长 (仅 number 有效) */
   step?: number | string;
-  /** 自动填充属性 */
+  /** 允许密码管理器填充，默认关闭。 */
+  allowAutofill?: boolean;
+  /** 显式指定的原生自动填充语义优先于默认值。 */
   autoComplete?: string;
   /** 值改变事件 */
   onChange?: (value: T) => void;
@@ -66,6 +68,7 @@ export function VeyInput<T extends string | number | null = string>({
   min,
   max,
   step,
+  allowAutofill = false,
   autoComplete,
   onChange,
   onFocus,
@@ -84,6 +87,11 @@ export function VeyInput<T extends string | number | null = string>({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const generatedId = useId();
   const resolvedId = id ?? generatedId;
+
+  const autofillAttrs = {
+    autoComplete: autoComplete ?? (allowAutofill ? "on" : "off"),
+    "data-bwignore": allowAutofill ? undefined : "true",
+  };
 
   const handleInput = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -115,6 +123,7 @@ export function VeyInput<T extends string | number | null = string>({
       {type === "textarea" ? (
         <textarea
           className="vl-textarea"
+          {...autofillAttrs}
           id={resolvedId}
           name={name}
           aria-label={ariaLabel}
@@ -149,7 +158,7 @@ export function VeyInput<T extends string | number | null = string>({
             min={min}
             max={max}
             step={step}
-            autoComplete={autoComplete}
+            {...autofillAttrs}
             onChange={handleInput}
             onFocus={onFocus}
             onBlur={onBlur}

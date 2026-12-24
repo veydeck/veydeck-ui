@@ -84,6 +84,7 @@ function useButtonDemo() {
 function App() {
   const [activeAnchor, setActiveAnchor] = useState<string>(components[0].id);
   const [textVal, setTextVal] = useState("Hello Veydeck UI");
+  const [demoPassword, setDemoPassword] = useState("");
   const [switchVal, setSwitchVal] = useState(true);
   const [checkboxVal, setCheckboxVal] = useState(false);
   const [loadingVal, setLoadingVal] = useState(false);
@@ -424,11 +425,12 @@ function App() {
               <div className="form-item">
                 <label>密码输入框</label>
                 <VeyInput
-                  value={textVal}
-                  onChange={setTextVal}
+                  value={demoPassword}
+                  onChange={setDemoPassword}
+                  ariaLabel="密码输入框"
                   type="password"
                   showPassword
-                  placeholder="请输入密码"
+                  placeholder="请输入测试密码"
                 />
               </div>
 

@@ -186,6 +186,42 @@ describe("React 公共组件行为", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("无效端口");
   });
 
+  it.each(["text", "password", "textarea"] as const)(
+    "Input %s 在原生字段上控制自动填充",
+    async (type) => {
+      const selector = type === "textarea" ? "textarea" : "input";
+      const props = { value: "", type, showPassword: true };
+      const view = render(<VeyInput {...props} />);
+      const root = view.container.firstElementChild!;
+      const field = root.querySelector(selector);
+      expect(root).not.toHaveAttribute("data-bwignore");
+      expect(root).not.toHaveAttribute("autocomplete");
+      expect(field).toHaveAttribute("autocomplete", "off");
+      expect(field).toHaveAttribute("data-bwignore", "true");
+      if (type === "password") {
+        await userEvent.click(screen.getByRole("button", { name: "显示密码" }));
+        expect(field).toHaveAttribute("type", "text");
+        expect(field).toHaveAttribute("data-bwignore", "true");
+        expect(field).toHaveAttribute("autocomplete", "off");
+      }
+      const hint =
+        type === "password"
+          ? "current-password"
+          : type === "text"
+            ? "username"
+            : "street-address";
+      view.rerender(<VeyInput {...props} autoComplete={hint} />);
+      expect(field).toHaveAttribute("autocomplete", hint);
+      expect(field).toHaveAttribute("data-bwignore", "true");
+      view.rerender(<VeyInput {...props} autoComplete={hint} allowAutofill />);
+      expect(field).toHaveAttribute("autocomplete", hint);
+      expect(field).not.toHaveAttribute("data-bwignore");
+      view.rerender(<VeyInput {...props} allowAutofill />);
+      expect(field).toHaveAttribute("autocomplete", "on");
+      expect(field).not.toHaveAttribute("data-bwignore");
+    },
+  );
+
   it("Input 数字模式发出 number 或 null", () => {
     const onChange = vi.fn();
     render(

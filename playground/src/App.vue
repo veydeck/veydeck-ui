@@ -55,6 +55,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => cleanup?.());
 const textVal = ref("Hello Veydeck UI");
+const demoPassword = ref("");
 const switchVal = ref(true);
 const checkboxVal = ref(false);
 const loadingVal = ref(false);
@@ -388,10 +389,11 @@ function toggleTheme() {
             <div class="form-item">
               <label>密码输入框</label>
               <VeyInput
-                v-model="textVal"
+                v-model="demoPassword"
+                aria-label="密码输入框"
                 type="password"
                 show-password
-                placeholder="请输入密码"
+                placeholder="请输入测试密码"
               />
             </div>
 

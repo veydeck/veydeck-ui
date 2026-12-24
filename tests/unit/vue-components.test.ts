@@ -159,6 +159,43 @@ describe("Vue 公共组件行为", () => {
     expect(wrapper.get('[role="alert"]').text()).toBe("无效端口");
   });
 
+  it.each(["text", "password", "textarea"] as const)(
+    "Input %s 在原生字段上控制自动填充",
+    async (type) => {
+      const selector = type === "textarea" ? "textarea" : "input";
+      const wrapper = mount(VeyInput, {
+        props: { modelValue: "", type, showPassword: true },
+      });
+      const root = wrapper.element;
+      const field = wrapper.get(selector).element;
+      expect(root).not.toHaveAttribute("data-bwignore");
+      expect(root).not.toHaveAttribute("autocomplete");
+      expect(field).toHaveAttribute("autocomplete", "off");
+      expect(field).toHaveAttribute("data-bwignore", "true");
+      if (type === "password") {
+        await wrapper.get("button").trigger("click");
+        expect(field).toHaveAttribute("type", "text");
+        expect(field).toHaveAttribute("data-bwignore", "true");
+        expect(field).toHaveAttribute("autocomplete", "off");
+      }
+      const hint =
+        type === "password"
+          ? "current-password"
+          : type === "text"
+            ? "username"
+            : "street-address";
+      await wrapper.setProps({ autocomplete: hint });
+      expect(field).toHaveAttribute("autocomplete", hint);
+      expect(field).toHaveAttribute("data-bwignore", "true");
+      await wrapper.setProps({ allowAutofill: true });
+      expect(field).toHaveAttribute("autocomplete", hint);
+      expect(field).not.toHaveAttribute("data-bwignore");
+      await wrapper.setProps({ autocomplete: undefined });
+      expect(field).toHaveAttribute("autocomplete", "on");
+      expect(field).not.toHaveAttribute("data-bwignore");
+    },
+  );
+
   it("Input 数字模式发出 number 或 null", async () => {
     const wrapper = mount(VeyInput, {
       props: { modelValue: 1, type: "number" },

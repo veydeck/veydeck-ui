@@ -3,6 +3,7 @@ export const componentBehaviorMatrix = {
   VeyIcon: ["render", "accessible-name"],
   VeyButton: ["state", "click"],
   VeyInput: [
+    "autofill",
     "value",
     "change",
     "invalid",

@@ -18,6 +18,36 @@ async function expectCenteredIcon(button: Locator, selector: string) {
 
 for (const app of apps)
   test.describe(app.name, () => {
+    test("输入框默认请求关闭自动填充，切换密码可见性后保留设置", async ({
+      page,
+    }) => {
+      await openApp(page, app.url);
+      const demo = page.locator("#component-input");
+      const password = demo.getByLabel("密码输入框");
+      await expect(demo.getByRole("switch")).toHaveCount(0);
+      const visibility = demo.locator(".vl-input-password-toggle");
+      for (const field of [
+        password,
+        demo.locator('input[type="text"]'),
+        demo.locator("textarea"),
+      ]) {
+        await expect(field).toHaveAttribute("autocomplete", "off");
+        await expect(field).toHaveAttribute("data-bwignore", "true");
+      }
+      await password.fill("demo-only");
+      await expect(demo).not.toContainText("demo-only");
+      await expect(demo.locator("textarea")).not.toHaveValue("demo-only");
+      await visibility.click();
+      await expect(password).toHaveAttribute("type", "text");
+      await expect(password).toHaveAttribute("data-bwignore", "true");
+      await expect(password).toHaveAttribute("autocomplete", "off");
+      await visibility.click();
+      await expect(password).toHaveAttribute("type", "password");
+      await expect(password).toHaveValue("demo-only");
+      await expect(password).toHaveAttribute("autocomplete", "off");
+      await expect(password).toHaveAttribute("data-bwignore", "true");
+    });
+
     test("页头提供主题图标和 GitHub 仓库链接", async ({ page }) => {
       await openApp(page, app.url);
       const header = page.locator(".playground-header");
