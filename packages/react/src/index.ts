@@ -99,6 +99,8 @@ export type {
 export { VeyTable } from "./components/VeyTable/VeyTable";
 export type {
   VeyTableProps,
+  VeyTableSort,
+  VeyTableSortOrder,
   VeyTableColumn,
 } from "./components/VeyTable/VeyTable";
 

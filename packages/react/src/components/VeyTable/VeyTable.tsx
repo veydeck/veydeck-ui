@@ -2,6 +2,16 @@ import { useVeyLocale } from "../../locale";
 import React from "react";
 import { VeyCheckbox } from "../VeyCheckbox/VeyCheckbox";
 import "./VeyTable.css";
+import { activeSort, nextSort, tableRows } from "../../../../shared/table-sort";
+import "../../../../shared/table-sort.css";
+
+/** null 表示按传入数据的原始顺序展示。 */
+export type VeyTableSortOrder = "asc" | "desc" | null;
+/** 同时传递字段和方向，便于一次更新受控状态或发起远程查询。 */
+export interface VeyTableSort {
+  sortBy: string | null;
+  sortOrder: VeyTableSortOrder;
+}
 
 export interface VeyTableColumn<T = any> {
   prop?: string;
@@ -12,6 +22,10 @@ export interface VeyTableColumn<T = any> {
   headerAlign?: "left" | "center" | "right";
   slot?: string;
   headerSlot?: string;
+  /** 为具有唯一 prop 的列启用排序。 */
+  sortable?: boolean;
+  /** 接收两条完整记录，按升序返回比较结果。 */
+  sortMethod?: (left: T, right: T) => number;
   renderCell?: (
     row: T,
     column: VeyTableColumn<T>,
@@ -26,6 +40,12 @@ export interface VeyTableProps<T> extends React.HTMLAttributes<HTMLDivElement> {
   data: T[];
   /** 列配置 */
   columns: VeyTableColumn<T>[];
+  /** 传入排序字段或方向即使用受控模式，未排序时两项均为 null。 */
+  sortBy?: string | null;
+  sortOrder?: VeyTableSortOrder;
+  /** 由服务端决定行顺序，组件只更新表头并发出事件。 */
+  remoteSort?: boolean;
+  onSortChange?: (sort: VeyTableSort) => void;
   /** 是否显示全网格边框 */
   border?: boolean;
   /** 无数据时显示的占位文案 */
@@ -101,6 +121,10 @@ const getCellStyle = <T,>(col: VeyTableColumn<T>): React.CSSProperties => {
 export function VeyTable<T extends Record<string, any>>({
   data,
   columns,
+  sortBy,
+  sortOrder,
+  remoteSort = false,
+  onSortChange,
   border = false,
   emptyText,
   rowKey,
@@ -159,7 +183,28 @@ export function VeyTable<T extends Record<string, any>>({
         : index;
   const isRowSelectable = (row: T, index: number) =>
     rowSelectable?.(row, index) ?? true;
-  const resolvedRows = data.map((row, index) => ({
+  const [localSort, setLocalSort] = React.useState<VeyTableSort>({
+    sortBy: null,
+    sortOrder: null,
+  });
+  const controlled = sortBy !== undefined || sortOrder !== undefined;
+  const sort = activeSort(
+    columns,
+    controlled
+      ? { sortBy: sortBy ?? null, sortOrder: sortOrder ?? null }
+      : localSort,
+  );
+  /** 受控模式只通知父组件，避免更新数据前表头先行切换。 */
+  const changeSort = (field: string, current?: VeyTableSortOrder) => {
+    const next = nextSort(field, current);
+    if (!controlled) setLocalSort(next);
+    onSortChange?.(next);
+  };
+  const rows = React.useMemo(
+    () => tableRows(data, remoteSort ? undefined : sort, locale),
+    [data, remoteSort, sort?.column, sort?.order, locale],
+  );
+  const resolvedRows = rows.map(({ row, index }) => ({
     row,
     index,
     key: resolveRowKey(row, index),
@@ -174,11 +219,12 @@ export function VeyTable<T extends Record<string, any>>({
   const somePageRowsSelected =
     !allPageRowsSelected &&
     selectableRows.some(({ key }) => selectedKeySet.has(key));
-  const resolveSelectRowLabel = (row: T, index: number) =>
+  /** 默认朗读显示行号，自定义标签回调继续接收原始下标。 */
+  const resolveSelectRowLabel = (row: T, index: number, position: number) =>
     typeof selectRowLabel === "function"
       ? selectRowLabel(row, index)
       : (selectRowLabel ??
-        messages.table.selectRow(formatNumber.format(index + 1)));
+        messages.table.selectRow(formatNumber.format(position + 1)));
   const emitSelection = (keys: React.Key[]) => {
     onSelectedRowKeysChange?.(keys);
     onSelectionChange?.(keys);
@@ -235,10 +281,16 @@ export function VeyTable<T extends Record<string, any>>({
               )}
               {columns.map((col, index) => {
                 const isFixed = col.fixed ? `is-fixed-${col.fixed}` : "";
+                const field = col.sortable && col.prop;
+                const order = sort?.column === col ? sort.order : undefined;
+                const custom =
+                  col.renderHeader ||
+                  (col.headerSlot && headerSlots?.[col.headerSlot]);
                 return (
                   <th
                     key={index}
-                    className={`vl-table-header-cell ${isFixed}`.trim()}
+                    className={`vl-table-header-cell ${isFixed} ${field ? "is-sortable" : ""}`.trim()}
+                    aria-sort={sort?.column === col ? sort.aria : undefined}
                     style={columnStyle(col, index, true)}
                   >
                     <div className="vl-cell">
@@ -248,7 +300,34 @@ export function VeyTable<T extends Record<string, any>>({
                             headerSlots &&
                             headerSlots[col.headerSlot]
                           ? headerSlots[col.headerSlot]({ column: col, index })
-                          : col.label}
+                          : !field && col.label}
+                      {field && (
+                        <button
+                          type="button"
+                          className={
+                            custom ? "vl-table-sort is-custom" : "vl-table-sort"
+                          }
+                          aria-label={col.label}
+                          data-ui="table-sort"
+                          data-field={field}
+                          title={
+                            !order
+                              ? messages.table.sortAscending
+                              : order === "asc"
+                                ? messages.table.sortDescending
+                                : messages.table.resetSort
+                          }
+                          onClick={() => changeSort(field, order)}
+                        >
+                          {!custom && col.label}
+                          <span
+                            aria-hidden="true"
+                            className="vl-table-sort-mark"
+                          >
+                            {!order ? "↕" : order === "asc" ? "↑" : "↓"}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </th>
                 );
@@ -257,14 +336,11 @@ export function VeyTable<T extends Record<string, any>>({
           </thead>
           <tbody>
             {data.length > 0 ? (
-              data.map((row, rowIndex) => (
+              resolvedRows.map(({ row, index: rowIndex, key }, position) => (
                 <tr
-                  key={resolveRowKey(row, rowIndex)}
+                  key={key}
                   className={`vl-table-row ${
-                    selectable &&
-                    selectedKeySet.has(resolveRowKey(row, rowIndex))
-                      ? "is-selected"
-                      : ""
+                    selectable && selectedKeySet.has(key) ? "is-selected" : ""
                   }`.trim()}
                   onMouseEnter={(event) =>
                     onRowMouseEnter?.(row, event, rowIndex)
@@ -285,11 +361,13 @@ export function VeyTable<T extends Record<string, any>>({
                     >
                       <div className="vl-cell vl-table-selection-control">
                         <VeyCheckbox
-                          checked={selectedKeySet.has(
-                            resolveRowKey(row, rowIndex),
-                          )}
+                          checked={selectedKeySet.has(key)}
                           disabled={!isRowSelectable(row, rowIndex)}
-                          ariaLabel={resolveSelectRowLabel(row, rowIndex)}
+                          ariaLabel={resolveSelectRowLabel(
+                            row,
+                            rowIndex,
+                            position,
+                          )}
                           data-ui="table-row-selection"
                           onChange={(selected) =>
                             updateRowSelection(row, rowIndex, selected)

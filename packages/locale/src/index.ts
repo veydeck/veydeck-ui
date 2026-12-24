@@ -27,6 +27,9 @@ export interface VeyLocaleMessages {
     page: (formattedPage: string) => string;
   };
   table: {
+    sortAscending: string;
+    sortDescending: string;
+    resetSort: string;
     selectAll: string;
     selectRow: (formattedRow: string) => string;
   };
@@ -89,6 +92,9 @@ export const zhCN = {
       page: (page) => `第 ${page} 页`,
     },
     table: {
+      sortAscending: "升序排列",
+      sortDescending: "降序排列",
+      resetSort: "恢复原始顺序",
       selectAll: "选择当前页的所有行",
       selectRow: (row) => `选择第 ${row} 行`,
     },
@@ -142,6 +148,9 @@ export const enUS = {
       page: (page) => `Page ${page}`,
     },
     table: {
+      sortAscending: "Sort ascending",
+      sortDescending: "Sort descending",
+      resetSort: "Restore original order",
       selectAll: "Select all rows on this page",
       selectRow: (row) => `Select row ${row}`,
     },

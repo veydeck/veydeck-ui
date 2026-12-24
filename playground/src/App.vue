@@ -30,6 +30,8 @@ import {
   VeyPagination,
   VeySelect,
   VeyTable,
+  type VeyTableSort,
+  type VeyTableColumn,
   VeyDateTimeRangePicker,
   VeyLocaleProvider,
   type VeyLocalePack,
@@ -108,6 +110,7 @@ const tableData = ref([
     ip: "10.0.1.100",
     status: "active",
     traffic: "1.2 Gbps",
+    mbps: 1200,
   },
   {
     id: "2",
@@ -115,6 +118,7 @@ const tableData = ref([
     ip: "10.0.2.1",
     status: "active",
     traffic: "850 Mbps",
+    mbps: 850,
   },
   {
     id: "3",
@@ -122,14 +126,28 @@ const tableData = ref([
     ip: "10.0.5.50",
     status: "maintenance",
     traffic: "0 bps",
+    mbps: 0,
   },
 ]);
 
-const tableColumns = [
-  { prop: "name", label: "节点名称", width: "200px" },
-  { prop: "ip", label: "节点 IP", width: "150px" },
-  { prop: "traffic", label: "当前流量", width: "120px" },
-  { slot: "status", label: "运行状态", width: "120px" },
+const tableSort = ref<VeyTableSort>({ sortBy: null, sortOrder: null });
+const tableColumns: VeyTableColumn<(typeof tableData.value)[number]>[] = [
+  { prop: "name", label: "节点名称", width: "200px", sortable: true },
+  { prop: "ip", label: "节点 IP", width: "150px", sortable: true },
+  {
+    prop: "traffic",
+    label: "当前流量",
+    width: "120px",
+    sortable: true,
+    sortMethod: (a, b) => a.mbps - b.mbps,
+  },
+  {
+    prop: "status",
+    slot: "status",
+    label: "运行状态",
+    width: "120px",
+    sortable: true,
+  },
   { slot: "actions", label: "操作", width: "100px" },
 ];
 
@@ -1055,6 +1073,9 @@ function toggleTheme() {
             </label>
             <VeyTable
               data-ui="qa-table"
+              row-key="id"
+              v-model:sort-by="tableSort.sortBy"
+              v-model:sort-order="tableSort.sortOrder"
               :data="tableData"
               :columns="tableColumns"
               border

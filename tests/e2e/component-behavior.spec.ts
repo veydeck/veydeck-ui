@@ -18,6 +18,34 @@ async function expectCenteredIcon(button: Locator, selector: string) {
 
 for (const app of apps)
   test.describe(app.name, () => {
+    test("表格键盘排序、切换列和窄屏恢复原始顺序", async ({ page }) => {
+      await openApp(page, app.url);
+      const table = page.locator('[data-ui="qa-table"]');
+      const flow = table.getByRole("button", { name: "当前流量" });
+      const ip = table.getByRole("button", { name: "节点 IP" });
+      const first = table.locator("tbody tr").first();
+      await flow.focus();
+      await page.keyboard.press("Enter");
+      await expect(first).toContainText("0 bps");
+      await expect(table.locator('th[aria-sort="ascending"]')).toContainText(
+        "当前流量",
+      );
+      await expect(flow).toBeFocused();
+      await page.keyboard.press("Space");
+      await expect(first).toContainText("1.2 Gbps");
+      await expect(table.locator('th[aria-sort="descending"]')).toHaveCount(1);
+      await ip.click();
+      await expect(table.locator("th[aria-sort]")).toHaveCount(1);
+      await expect(first).toContainText("10.0.1.100");
+      await page.setViewportSize({ width: 360, height: 720 });
+      await ip.click();
+      await expect(first).toContainText("10.0.5.50");
+      await ip.click();
+      await expect(table.locator("th[aria-sort]")).toHaveCount(0);
+      await expect(first).toContainText("10.0.1.100");
+      await expect(table.locator("thead button")).toHaveCount(4);
+    });
+
     test("输入框默认请求关闭自动填充，切换密码可见性后保留设置", async ({
       page,
     }) => {

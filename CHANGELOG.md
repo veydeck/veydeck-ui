@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `VeyTable` 支持点击表头切换升序、降序和原始顺序，可自定义比较规则或交由服务端排序。
+
 ### Changed
 
 - Vue 和 React 的 `VeyInput` 默认请求浏览器和 Bitwarden 跳过自动填充，减少运维表单误填。需要密码管理器的登录页升级后请在用户名和密码框上开启 `allowAutofill`（Vue 模板使用 `allow-autofill`）。

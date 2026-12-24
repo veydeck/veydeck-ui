@@ -32,7 +32,12 @@ import VeyDateTimeRangePicker from "./components/VeyDateTimeRangePicker.vue";
 
 export type { ToastItem } from "./components/VeyToast.vue";
 export type { VeyAction } from "./components/VeyActionMenu.vue";
-export type { VeyTableColumn, VeyTableRowKey } from "./components/VeyTable.vue";
+export type {
+  VeyTableColumn,
+  VeyTableRowKey,
+  VeyTableSort,
+  VeyTableSortOrder,
+} from "./components/VeyTable.vue";
 export type { DateTimeRangeValue } from "./components/VeyDateTimeRangePicker.vue";
 
 export {

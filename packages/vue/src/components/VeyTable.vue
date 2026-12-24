@@ -6,13 +6,23 @@ import { useVeyLocale } from "../locale";
  * 支持数据驱动列配置、自定义插槽渲染、固定列以及全网格边框。
  */
 
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { activeSort, nextSort, tableRows } from "../../../shared/table-sort";
+import "../../../shared/table-sort.css";
 import type { CSSProperties } from "vue";
 import VeyCheckbox from "./VeyCheckbox.vue";
 
 export type VeyTableRowKey = string | number;
 
-export interface VeyTableColumn {
+/** null 表示按传入数据的原始顺序展示。 */
+export type VeyTableSortOrder = "asc" | "desc" | null;
+/** 同时传递字段和方向，便于一次更新受控状态或发起远程查询。 */
+export interface VeyTableSort {
+  sortBy: string | null;
+  sortOrder: VeyTableSortOrder;
+}
+
+export interface VeyTableColumn<T = any> {
   prop?: string;
   label: string;
   width?: string | number;
@@ -21,6 +31,10 @@ export interface VeyTableColumn {
   headerAlign?: "left" | "center" | "right";
   slot?: string;
   headerSlot?: string;
+  /** 为具有唯一 prop 的列启用排序。 */
+  sortable?: boolean;
+  /** 接收两条完整记录，按升序返回比较结果。 */
+  sortMethod?: (left: T, right: T) => number;
   fixed?: "left" | "right";
 }
 
@@ -33,7 +47,12 @@ const props = withDefaults(
     /** 表格数据 */
     data: T[];
     /** 列配置 */
-    columns: VeyTableColumn[];
+    columns: VeyTableColumn<T>[];
+    /** 传入排序字段或方向即使用受控模式，未排序时两项均为 null。 */
+    sortBy?: string | null;
+    sortOrder?: VeyTableSortOrder;
+    /** 由服务端决定行顺序，组件只更新表头并发出事件。 */
+    remoteSort?: boolean;
     /** 是否显示全网格边框 */
     border?: boolean;
     /** 无数据时显示的占位文案 */
@@ -66,12 +85,55 @@ const emit = defineEmits<{
   rowContextmenu: [row: T, event: MouseEvent, index: number];
   "update:selectedRowKeys": [keys: VeyTableRowKey[]];
   selectionChange: [keys: VeyTableRowKey[]];
+  "update:sortBy": [field: string | null];
+  "update:sortOrder": [order: VeyTableSortOrder];
+  sortChange: [sort: VeyTableSort];
 }>();
+
+const localSort = ref<VeyTableSort>({ sortBy: null, sortOrder: null });
+const controlled = computed(
+  () => props.sortBy !== undefined || props.sortOrder !== undefined,
+);
+const sort = computed(() =>
+  activeSort(
+    props.columns,
+    controlled.value
+      ? { sortBy: props.sortBy ?? null, sortOrder: props.sortOrder ?? null }
+      : localSort.value,
+  ),
+);
+const rows = computed(() =>
+  tableRows(
+    props.data,
+    props.remoteSort ? undefined : sort.value,
+    locale.value.locale,
+  ),
+);
+
+/** 点击时只在非受控模式更新内部状态，外部赋值不会重复触发事件。 */
+function changeSort(column: VeyTableColumn<T>) {
+  if (!column.sortable || !column.prop) return;
+  const next = nextSort(
+    column.prop,
+    sort.value?.column === column ? sort.value.order : undefined,
+  );
+  if (!controlled.value) localSort.value = next;
+  emit("update:sortBy", next.sortBy);
+  emit("update:sortOrder", next.sortOrder);
+  emit("sortChange", next);
+}
+
+/** 提示下一步操作，当前方向由列头的 aria-sort 表达。 */
+function sortTitle(column: VeyTableColumn<T>) {
+  const labels = messages.value.table;
+  if (sort.value?.column !== column) return labels.sortAscending;
+  return sort.value.order === "asc" ? labels.sortDescending : labels.resetSort;
+}
 
 const selectedKeySet = computed(() => new Set(props.selectedRowKeys));
 const selectableRows = computed(() =>
-  props.data
-    .map((row, index) => ({ row, index, key: resolveRowKey(row, index) }))
+  rows.value
+    .map(({ row, index }) => ({ row, index, key: resolveRowKey(row, index) }))
     .filter(({ row, index }) => isRowSelectable(row, index)),
 );
 const allPageRowsSelected = computed(
@@ -155,12 +217,14 @@ function isRowSelectable(row: T, index: number) {
   return props.rowSelectable?.(row, index) ?? true;
 }
 
-/** 生成行选择控件的无障碍名称。 */
-function resolveSelectRowLabel(row: T, index: number) {
+/** 默认朗读显示行号，自定义标签回调继续接收原始下标。 */
+function resolveSelectRowLabel(row: T, index: number, position: number) {
   return typeof props.selectRowLabel === "function"
     ? props.selectRowLabel(row, index)
     : (props.selectRowLabel ??
-        messages.value.table.selectRow(formatNumber.value.format(index + 1)));
+        messages.value.table.selectRow(
+          formatNumber.value.format(position + 1),
+        ));
 }
 
 /** 发出受控选择状态更新。 */
@@ -225,8 +289,12 @@ function updatePageSelection(selected: boolean) {
               v-for="(col, index) in columns"
               :key="index"
               class="vl-table-header-cell"
-              :class="[col.fixed ? `is-fixed-${col.fixed}` : '']"
+              :class="[
+                col.fixed ? `is-fixed-${col.fixed}` : '',
+                { 'is-sortable': col.sortable && col.prop },
+              ]"
               :style="getColumnStyle(col, index, true)"
+              :aria-sort="sort?.column === col ? sort.aria : undefined"
             >
               <div class="vl-cell">
                 <!-- 如果配置了表头插槽且传入了插槽内容 -->
@@ -235,9 +303,34 @@ function updatePageSelection(selected: boolean) {
                   :name="col.headerSlot"
                   v-bind="{ column: col, index, row: undefined as any }"
                 ></slot>
-                <template v-else>
-                  {{ col.label }}
-                </template>
+                <template v-else-if="!col.sortable || !col.prop">{{
+                  col.label
+                }}</template>
+                <button
+                  v-if="col.sortable && col.prop"
+                  type="button"
+                  class="vl-table-sort"
+                  :class="{
+                    'is-custom': col.headerSlot && $slots[col.headerSlot],
+                  }"
+                  :aria-label="col.label"
+                  :title="sortTitle(col)"
+                  data-ui="table-sort"
+                  :data-field="col.prop"
+                  @click="changeSort(col)"
+                >
+                  <template
+                    v-if="!(col.headerSlot && $slots[col.headerSlot])"
+                    >{{ col.label }}</template
+                  >
+                  <span aria-hidden="true" class="vl-table-sort-mark">{{
+                    sort?.column !== col
+                      ? "↕"
+                      : sort.order === "asc"
+                        ? "↑"
+                        : "↓"
+                  }}</span>
+                </button>
               </div>
             </th>
           </tr>
@@ -245,7 +338,7 @@ function updatePageSelection(selected: boolean) {
         <tbody>
           <template v-if="data.length > 0">
             <tr
-              v-for="(row, rowIndex) in data"
+              v-for="({ row, index: rowIndex }, position) in rows"
               :key="resolveRowKey(row, rowIndex)"
               class="vl-table-row"
               :class="{
@@ -276,7 +369,7 @@ function updatePageSelection(selected: boolean) {
                       selectedKeySet.has(resolveRowKey(row, rowIndex))
                     "
                     :disabled="!isRowSelectable(row, rowIndex)"
-                    :aria-label="resolveSelectRowLabel(row, rowIndex)"
+                    :aria-label="resolveSelectRowLabel(row, rowIndex, position)"
                     data-ui="table-row-selection"
                     @change="
                       (selected) => updateRowSelection(row, rowIndex, selected)

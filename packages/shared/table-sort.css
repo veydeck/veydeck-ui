@@ -1,0 +1,43 @@
+/* 普通表头整格可操作，自定义表头保留独立的排序按钮，避免嵌套交互元素。 */
+.vl-table .vl-table-header-cell.is-sortable {
+  padding-block: 0;
+}
+.vl-table .vl-table-header-cell.is-sortable > .vl-cell {
+  padding-block: 0;
+}
+.vl-table-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vdl-space-1);
+  padding: var(--vdl-space-3) 0;
+  background: none;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  line-height: inherit;
+  vertical-align: middle;
+}
+.vl-table-sort.is-custom {
+  min-width: var(--vdl-space-6);
+}
+.vl-table-sort:not(.is-custom)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.vl-table-sort:hover,
+.vl-table-sort:focus-visible,
+.vl-table-header-cell[aria-sort] .vl-table-sort {
+  color: var(--vdl-primary);
+}
+.vl-table-sort:focus-visible {
+  outline: 2px solid var(--vdl-primary);
+  outline-offset: -2px;
+}
+.vl-table-sort-mark {
+  width: 1em;
+  flex: none;
+  text-align: center;
+}
