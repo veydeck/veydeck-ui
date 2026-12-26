@@ -1,0 +1,74 @@
+name: Resolve package release
+description: 从所选包的清单读取版本，确定两个发布渠道共用的 Git 标签和源码。
+
+inputs:
+  package:
+    description: 待发布的工作区包名
+    required: true
+
+outputs:
+  manifest:
+    description: 包清单相对于仓库根目录的路径
+    value: ${{ steps.source.outputs.manifest }}
+  version:
+    description: 从包清单读取的发布版本
+    value: ${{ steps.source.outputs.version }}
+  tag:
+    description: 包名对应的 Git 发布标签
+    value: ${{ steps.source.outputs.tag }}
+  exists:
+    description: 是否复用了已有的 Git 标签
+    value: ${{ steps.source.outputs.exists }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve release source
+      id: source
+      shell: bash
+      env:
+        RELEASE_PACKAGE: ${{ inputs.package }}
+      run: |
+        if [[ ! "$RELEASE_PACKAGE" =~ ^@veydeck/(tokens|icons|locale|suite-sdk|vue|react)$ ]]; then
+          echo "Unsupported package: $RELEASE_PACKAGE"
+          exit 1
+        fi
+        directory="${RELEASE_PACKAGE#@veydeck/}"
+        manifest="packages/$directory/package.json"
+
+        # 安装依赖前只接受能安全写入 Git 引用和单行输出的版本，安装后再用 semver 校验。
+        if ! version=$(jq -er --arg name "$RELEASE_PACKAGE" '
+          select(.name == $name) | .version | strings |
+          select(test("\\A[0-9][0-9A-Za-z.+-]*\\z"))
+        ' "$manifest"); then
+          echo "Expected $RELEASE_PACKAGE with a valid version in $manifest"
+          exit 1
+        fi
+        tag="$directory-$version"
+
+        if git show-ref --verify --quiet "refs/tags/$tag"; then
+          git checkout --detach "refs/tags/$tag"
+          # 重试发布时，标签里的清单必须和本次选择的包及版本一致。
+          if ! jq -e --arg name "$RELEASE_PACKAGE" --arg version "$version" \
+            '.name == $name and .version == $version' "$manifest" >/dev/null; then
+            echo "$tag does not contain $RELEASE_PACKAGE@$version"
+            exit 1
+          fi
+          exists=true
+          echo "Reusing existing release tag: $tag"
+        else
+          git fetch origin main
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+            echo "New release tags must be created from the latest main commit"
+            exit 1
+          fi
+          exists=false
+        fi
+
+        {
+          echo "manifest=$manifest"
+          echo "version=$version"
+          echo "tag=$tag"
+          echo "exists=$exists"
+        } >> "$GITHUB_OUTPUT"
+        printf '### `%s@%s`\n\nGit 标签 `%s`\n' "$RELEASE_PACKAGE" "$version" "$tag" >> "$GITHUB_STEP_SUMMARY"
