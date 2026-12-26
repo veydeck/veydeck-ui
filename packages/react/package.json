@@ -1,6 +1,6 @@
 {
   "name": "@veydeck/react",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0",
   "description": "Veydeck React 19 UI Component Library",
   "license": "MIT",
   "type": "module",

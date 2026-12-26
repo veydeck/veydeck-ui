@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - 新增表格升序、降序和恢复原始顺序的中英文提示。
+- 自定义完整的 `VeyLocaleMessages` 时，请在 `table` 下补充 `sortAscending`、`sortDescending` 和 `resetSort`。局部覆盖文案时可省略这些字段。
 
 ## [0.1.0] - 2026-12-17
 

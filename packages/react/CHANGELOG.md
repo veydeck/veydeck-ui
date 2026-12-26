@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - `VeyTable` 支持点击表头切换升序、降序和原始顺序，可自定义比较规则或交由服务端排序。
@@ -11,6 +13,10 @@
 ### Changed
 
 - `VeyInput` 默认请求浏览器和 Bitwarden 跳过自动填充，减少运维表单误填。登录表单如需使用密码管理器，请在用户名和密码框上都开启 `allowAutofill`。
+
+### Removed
+
+- 移除 `VeyGlassProvider`、`VeyGlassSurface` 和组件的 `glass` 属性。从 `0.1.0` 升级时，请移除相关引用，改用文档根元素的 `data-theme` 切换浅色和深色主题。
 
 ## [0.2.0-beta.1] - 2026-12-22
 

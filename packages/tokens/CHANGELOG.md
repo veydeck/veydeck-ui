@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Changed
+
+- 浅色和深色纯色主题转为正式版，主题变量和滚动条样式与 `0.2.0-beta.1` 一致。
+
+### Removed
+
+- 移除 `@veydeck/tokens/glass`、`@veydeck/tokens/glass.css` 和 `--vdl-glass-*` 变量。从 `0.1.0` 升级时，请移除相关导入，使用 `@veydeck/tokens/index.css` 提供的主题变量。
+
 ## [0.2.0-beta.1] - 2026-12-22
 
 ### Changed
